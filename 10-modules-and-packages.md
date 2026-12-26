@@ -160,6 +160,17 @@ A few large, rarely needed parts of the standard library are only compiled when 
 
 ### Dependencies
 
+A package can use another one from a directory of the same computer, for example when you split a program into libraries:
+
+```toml
+[dependencies]
+"acme/shapes" = { path = "../shapes" }
+```
+
+The name is the one that the package gives itself in its own `tsootr.toml`. Its modules are imported with it: `import acme/shapes;`, or `import acme/shapes/round.{Circle};` for the directory `src/round/`. You see only what is `pub` there. Its tests stay out of your program.
+
+A package without a `path` comes from the network:
+
 - Packages are identified by URL-like paths (`github.com/acme/billing`), resolved through a **content-addressed proxy** with a transparency log (`tsootr.sum`-style hashes live in `tsootr.lock`).
 - Version selection uses **minimal version selection**: the build always uses the lowest version that satisfies every requirement. It is deterministic, needs no SAT solver, and a new release upstream can't silently change your build.
 - Two major versions of the same package may coexist (`stripe` and `stripe/v2` are different packages). Within a major version, there is exactly one copy.
