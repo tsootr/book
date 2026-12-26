@@ -143,6 +143,9 @@ A newtype can reuse the behaviour of the type it wraps with `@derive(Eq, Ord, Ha
 ```tsootr
 struct Marker;
 struct Rgb(UInt8, UInt8, UInt8);
+
+val sky = Rgb(135, 206, 235);
+val Rgb(red, _, blue) = sky;             // or `sky.0` and `sky.2`
 ```
 
 ## Enums (sum types)
