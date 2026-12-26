@@ -1,0 +1,39 @@
+// Fixture for docs/book/18-writing-libraries.md: helpers the examples use without declaring them.
+// See https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled. `POLY` and `TABLES` are declared on the page.
+
+@derive(Error, Debug)
+enum FormatError {
+    @{ msg: "data ends early at byte {at}" } Truncated(at: Int),
+}
+
+/// The CRC-32 table (polynomial 0xEDB88320).
+fn make_crc_table() -> [UInt32; 256] {
+    mut t: [UInt32; 256] = [0; 256];
+    for i in 0..256 {
+        mut c = UInt32(i);
+        for _ in 0..8 {
+            c = if c & 1 == 1 { (c >> 1) ^ 0xEDB88320 } else { c >> 1 };
+        }
+        t[i] = c;
+    }
+    t
+}
+
+/// The four CRC-32C tables, as in https://github.com/tsootr/examples/blob/main/libs/crc32c.tsr.
+fn make_tables() -> [[UInt32; 256]; 4] {
+    mut t: [[UInt32; 256]; 4] = [[0; 256]; 4];
+    for i in 0..256 {
+        mut c = UInt32(i);
+        for _ in 0..8 {
+            c = if c & 1 == 1 { (c >> 1) ^ POLY } else { c >> 1 };
+        }
+        t[0][i] = c;
+    }
+    for i in 0..256 {
+        for k in 1..4 {
+            val prev = t[k - 1][i];
+            t[k][i] = (prev >> 8) ^ t[0][Int(prev & 0xFF)];
+        }
+    }
+    t
+}

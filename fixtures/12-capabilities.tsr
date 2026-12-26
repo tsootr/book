@@ -1,0 +1,55 @@
+// Fixture for docs/book/12-capabilities.md: the code the examples call.
+// See https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled.
+// `Mailer`, `UserRepo` and `register` are declared on the page.
+
+import std/http;
+import std/http.{Response};
+import std/sync.{Mutex};
+import std/testing.{FakeClock, FakeNet, CaptureLog};
+
+fn fetch_rate(currency: Str) -> Float fails http.Error with Net, Clock, Log {
+    log.info("fetching {currency}");
+    val rates = try http.get("https://api.rates.io/{currency}").send().json<Map<Str, Float>>();
+    rates["usd"] ?? 0.0
+}
+
+@derive(Eq, Debug, Copy)
+struct Email(Str);
+@derive(Copy)
+struct UserId(Int);
+@derive(Copy)
+struct User { id: UserId, email: Email, name: Str }
+struct NewUser { email: Email, name: Str }
+
+@derive(Error, Debug) @{ msg: "database error" } struct DbError {}
+@derive(Error, Debug) @{ msg: "mail error" }     struct MailError {}
+@derive(Error, Debug)
+enum RegisterError {
+    @{ msg: "storage failed", source: cause } Db(cause: DbError),
+    @{ msg: "mail failed", source: cause }    Mail(cause: MailError),
+}
+
+struct InMemoryUserRepo { users: Mutex<List<User>> }
+impl InMemoryUserRepo { fn new() -> InMemoryUserRepo => InMemoryUserRepo { users: Mutex.new([]) }; }
+impl UserRepo for InMemoryUserRepo {
+    fn find(self, id: UserId) -> Option<User> fails DbError =>
+        self.users.lock(fn(mut us) => us.find(fn(u) => u.id.0 == id.0));
+    fn insert(self, u: NewUser) -> User fails DbError =>
+        self.users.lock(fn(mut us) {
+            val user = User { id: UserId(us.len() + 1), email: u.email, name: u.name };
+            us.push(user.copy());
+            user
+        });
+}
+
+struct SentMail { to: Email, subject: Str }
+struct RecordingMailer { mails: Arc<Mutex<List<SentMail>>> }
+impl RecordingMailer {
+    fn new() -> RecordingMailer => RecordingMailer { mails: Arc.new(Mutex.new([])) };
+    fn sent(self) -> List<SentMail> => self.mails.lock(fn(mut m) => m.copy());
+}
+impl Mailer for RecordingMailer {
+    fn send(self, to: Email, subject: Str, body: Str) -> () fails MailError {
+        self.mails.lock(fn(mut m) => m.push(SentMail { to, subject }))
+    }
+}

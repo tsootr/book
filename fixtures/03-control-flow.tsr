@@ -1,0 +1,61 @@
+// Fixture for docs/book/03-control-flow.md: types and functions the examples use
+// without declaring them. See
+// https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled.
+
+import std/collections.{Deque};
+import std/http.{Request, Response, Status};
+
+enum Brand { Visa, Mastercard }
+
+impl Show for Brand {
+    fn show(self) -> Str => match self { Visa => "Visa", Mastercard => "Mastercard" };
+}
+
+/// `iban.mask()`: keeps the last four characters.
+trait Masked { fn mask(self) -> Str; }
+
+impl Masked for Str {
+    fn mask(self) -> Str => "****" + self.slice(self.len() - 4..self.len());
+}
+
+@derive(Copy, Eq, Debug)
+struct User { id: Int, name: Str, is_admin: Bool }
+
+enum Shape { Circle(r: Float), Square(side: Float) }
+
+fn greet(u: User) -> () with Stdio { println("hello {u.name}") }
+fn load(id: Int) -> () with Stdio { println("loading {id}") }
+
+fn list_users() -> Response => Response.text(Status.Ok, "all users");
+fn get_user(id: Str) -> Response => Response.text(Status.Ok, "user {id}");
+fn create_user(req: Request) -> Response => Response.status(Status.Created);
+fn not_found() -> Response => Response.status(Status.NotFound);
+
+fn attempt() -> Bool => false;
+fn process(job: Int) -> () {}
+fn is_free(port: Int) -> Bool => port % 2 == 0;
+
+@derive(Plain, Eq, Debug)
+struct WarehouseId(Int);
+
+struct Item { sku: Str, qty: Int }
+
+enum OrderState { Pending(retries: Int), Shipped }
+
+struct Order {
+    state: OrderState = .Pending(retries: 0),
+    items: List<Item> = [],
+}
+
+struct Warehouse { id: WarehouseId, stock_by_sku: Map<Str, Int> }
+
+impl Warehouse {
+    fn stock(self, sku: Str) -> Int => self.stock_by_sku[sku] ?? 0;
+}
+
+fn sample_order() -> Order => Order { items: [Item { sku: "A1", qty: 2 }, Item { sku: "B7", qty: 1 }] };
+
+fn sample_warehouses() -> List<Warehouse> => [
+    Warehouse { id: WarehouseId(1), stock_by_sku: ["A1": 5] },
+    Warehouse { id: WarehouseId(2), stock_by_sku: ["A1": 3, "B7": 4] },
+];

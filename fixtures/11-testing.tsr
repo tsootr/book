@@ -1,0 +1,106 @@
+// Fixture for docs/book/11-testing.md: the code under test in the examples.
+// See https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled.
+
+import std/http;
+import std/http.{Response, Status};
+import std/json;
+import std/sync.{Mutex};
+import std/sql;
+import std/testing;
+import std/testing.{FakeClock, FakeNet};
+
+// Money and a cart
+@derive(Plain, Eq, Debug)
+struct Money { cents: Int }
+impl Money { fn eur(cents: Int) -> Money => Money { cents }; }
+
+struct Item { price: Money }
+impl Item {
+    fn apple() -> Item => Item { price: Money.eur(200) };
+    fn pear() -> Item => Item { price: Money.eur(150) };
+}
+
+struct Cart { items: List<Item> = [] }
+impl Cart {
+    fn with_items(own items: List<Item>) -> Cart => Cart { items };
+    fn total(self) -> Money => Money.eur(self.items.sum_by(fn(i) => i.price.cents));
+}
+fn cart() -> Cart => Cart.with_items([Item.apple()]);
+
+// The port parser of chapter 08
+@derive(Error, Debug, Eq)
+enum ParseError {
+    @{ msg: "empty port" }               Empty,
+    @{ msg: "bad digit {char} at {at}" } BadDigit(at: Int, char: Char),
+    @{ msg: "port above 65535" }         Overflow,
+}
+fn parse_port(s: Str) -> Int fails ParseError {
+    if s.is_empty() { fail .Empty; }
+    mut n = 0;
+    for i, c in s.chars().enumerate() {
+        guard c.to_digit() is some(d) else { fail .BadDigit(at: i, char: c); }
+        n = n * 10 + d;
+        if n > 65535 { fail .Overflow; }
+    }
+    n
+}
+
+// Tokens that expire
+struct Token { user_id: Int, expires: Time }
+@derive(Error, Debug)
+enum TokenError { @{ msg: "token expired" } Expired }
+fn issue_token(user_id: Int, ttl: Duration) -> Token with Clock =>
+    Token { user_id, expires: Time.now() + ttl };
+fn verify(t: Token) -> Int fails TokenError with Clock {
+    if Time.now() > t.expires { fail .Expired; }
+    t.user_id
+}
+
+// A client for an exchange-rate service
+fn fetch_rate(currency: Str) -> Float fails http.Error with Net, Clock {
+    val rates = try http.get("https://api.rates.io/{currency}").retry(3).send().json<Map<Str, Float>>();
+    rates["usd"] ?? 0.0
+}
+
+// Checkout with a payment gateway
+struct CardToken(Str);
+struct ChargeId(Str);
+@derive(Error, Debug)
+enum PaymentError { @{ msg: "card declined" } Declined }
+@derive(Error, Debug)
+enum CheckoutError {
+    @{ msg: "payment declined" }               PaymentDeclined,
+}
+capability trait OrderRepo {
+    fn add(self, total: Money) -> ();
+    fn count(self) -> Int;
+}
+struct InMemoryOrderRepo { orders: Mutex<List<Money>> }
+impl InMemoryOrderRepo { fn new() -> InMemoryOrderRepo => InMemoryOrderRepo { orders: Mutex.new([]) }; }
+impl OrderRepo for InMemoryOrderRepo {
+    fn add(self, total: Money) -> () { self.orders.lock(fn(mut o) => o.push(total)) }
+    fn count(self) -> Int => self.orders.lock(fn(mut o) => o.len());
+}
+
+// `PaymentGateway` is declared on the page.
+fn checkout(c: Cart) -> ChargeId fails CheckoutError with PaymentGateway, OrderRepo {
+    val id = PaymentGateway.charge(CardToken("tok_test"), c.total()) catch { _ => fail .PaymentDeclined };
+    OrderRepo.add(c.total());
+    id
+}
+
+// Invoices
+@derive(Debug)
+struct Invoice { number: Int, total: Money }
+fn sample_invoice() -> Invoice => Invoice { number: 1, total: Money.eur(350) };
+fn render_invoice(i: Invoice) -> Str => "invoice {i.number}: {i.total.cents} cents";
+
+@derive(Data, Eq, Debug, Arbitrary)
+struct User { id: Int, name: Str }
+fn sample_users(n: Int) -> List<User> => (0..n).map(fn(i) => User { id: i, name: "user{i}" }).collect();
+
+// Accounts shared between tasks
+struct Account { balance: Int }
+fn withdraw(acct: Arc<Mutex<Account>>, amount: Int) -> () {
+    acct.lock(fn(mut a) => if a.balance >= amount { a.balance -= amount });
+}

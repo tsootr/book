@@ -1,0 +1,36 @@
+// Fixture for docs/book/04-functions.md: types and functions the examples use
+// without declaring them. See
+// https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled. `Account` itself is
+// declared on the page.
+
+struct Money { cents: Int }
+
+@derive(Error, Debug)
+enum TransferError {
+    @{ msg: "not enough money" } Insufficient,
+}
+
+contract valid_transfer(from: Account, to: Account, amount: Money) =
+    amount.cents > 0 && from.balance >= amount.cents;
+
+@derive(Error, Debug)
+@{ msg: "{missing} cents missing" }
+struct InsufficientFunds { missing: Int }
+
+@derive(Copy)
+struct User { name: Str, active: Bool }
+@derive(Copy)
+struct Order { amount: Int }
+
+fn sample_users() -> List<User> => [User { name: "Ada", active: true }, User { name: "Bob", active: false }];
+fn sample_orders() -> List<Order> => [Order { amount: 10 }, Order { amount: 20 }];
+
+fn audit(o: Order) -> () {}
+
+@derive(Error, Debug)
+@{ msg: "not a port: {text}" }
+struct ParseError { text: Str }
+
+fn parse_port(s: Str) -> Int fails ParseError {
+    s.parse<Int>() catch { _ => fail ParseError { text: s } }
+}

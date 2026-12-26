@@ -1,0 +1,20 @@
+// Fixture for docs/book/07-strings-and-collections.md: data the examples use
+// without declaring it. See
+// https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled.
+
+struct Row { id: Int, name: Str }
+struct Item { sku: Str, qty: Int }
+
+@derive(Plain, Eq, Hash, Debug)
+enum Status { Open, Paid }
+
+@derive(Copy)
+struct Order { amount: Int, status: Status }
+@derive(Copy)
+struct User { email: Str, active: Bool }
+
+fn sample_rows() -> List<Row> => [Row { id: 1, name: "Ada" }, Row { id: 2, name: "Grace" }];
+fn sample_items() -> List<Item> => [Item { sku: "A1", qty: 2 }];
+fn sample_users() -> List<User> => [User { email: "ada@example.com", active: true }];
+fn sample_orders() -> List<Order> => [Order { amount: 10, status: .Paid }, Order { amount: 5, status: .Open }];
+fn sample_results() -> List<Result<Int, Str>> => [ok(1), err("bad input"), ok(3)];

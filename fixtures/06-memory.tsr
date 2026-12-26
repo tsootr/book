@@ -1,0 +1,64 @@
+// Fixture for docs/book/06-memory.md: types and functions the examples use
+// without declaring them. See
+// https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled.
+
+import std/io.{IoError};
+
+struct Team { names: List<Str> }
+
+struct Archive { prices: List<Float>, at: Time }
+
+struct Counter { n: Int }
+struct Report { count: Int }
+
+struct User { name: Str }
+
+fn load() -> List<User> => [User { name: "a" }, User { name: "b" }, User { name: "c" }, User { name: "d" }];
+
+fn rename(mut s: Str, to: Str) -> () { s = to }
+
+struct Matrix { data: List<Float>, cols: Int }
+
+struct State { inbox: List<Str>, outbox: List<Str> }
+
+fn move_between(mut from: List<Str>, mut to: List<Str>) -> () {
+    while from.pop() is some(msg) { to.push(msg) }
+}
+
+/// A connection whose writes always succeed.
+struct Conn {}
+
+impl Conn {
+    fn write(mut self, s: Str) -> () fails IoError {}
+    fn flush(mut self) -> () fails IoError {}
+}
+
+struct NewUser { name: Str }
+
+@derive(Error, Debug)
+@{ msg: "database error" }
+struct DbError {}
+
+struct Db {}
+struct Tx {}
+
+impl Db {
+    fn begin(self) -> Tx fails DbError => Tx {};
+}
+
+impl Tx {
+    fn insert(self, u: NewUser) -> User fails DbError => User { name: u.name };
+    fn commit(self) -> () fails DbError {}
+    fn rollback(self) -> () {}
+}
+
+struct Config { workers: Int }
+
+fn load_config() -> Config => Config { workers: 4 };
+fn worker(i: Int, cfg: Arc<Config>) -> () {}
+
+enum Status { Up, Down }
+
+impl Show for Status {
+    fn show(self) -> Str => match self { Up => "Up", Down => "Down" };
+}

@@ -1,0 +1,15 @@
+// Fixture for docs/book/05-structs-and-enums.md: types and functions the examples use
+// without declaring them. See
+// https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled. `User`, `UserId`
+// and `Shape` are declared on the page.
+
+enum Role { Admin, Member }
+
+enum Op { Add, Sub, Mul, Div }
+
+impl UserId {
+    fn generate() -> UserId => UserId(1);
+}
+
+fn load_user() -> User =>
+    User { id: UserId(1), email: "ada@example.com", name: "Ada", created_at: Time.from_unix(0) };

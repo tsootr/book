@@ -1,0 +1,71 @@
+// Fixture for docs/book/08-errors.md: types, capabilities and data the examples use
+// without declaring them. See
+// https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled. `ParseError`,
+// `AccountError`, `InsufficientFunds`, `InvalidAmount` and `Withdrawal` are
+// declared on the page.
+
+import std/fs.{FsError};
+import std/http;
+import std/http.{Request, Response, Status};
+import std/time.{Date};
+import std/toml;
+import std/toml.{TomlError};
+
+type Money = Int;
+
+@derive(Data, Debug)
+struct AccountId(Int);
+impl Show for AccountId { fn show(self) -> Str => "{self.0}"; }
+
+@derive(Data, Debug)
+struct Account {
+    id: AccountId,
+    balance: Money,
+    frozen_since: Option<Date> = none,
+}
+
+contract positive(n: Int) = n > 0;
+
+impl Account {
+    contract solvent(self) = self.balance >= 0;
+}
+
+@derive(Error, Debug)
+@{ msg: "database unavailable" }
+struct DbError {}
+
+capability trait Accounts {
+    fn find(self, id: AccountId) -> Option<Account> fails AccountError;
+    fn save(self, a: Account) -> () fails AccountError;
+}
+
+@derive(Copy)
+struct User { name: Str, email: Str, is_admin: Bool }
+
+fn sample_users() -> List<User> => [
+    User { name: "Ada", email: "ada@example.com", is_admin: true },
+    User { name: "Bob", email: "bob@example.com", is_admin: false },
+];
+
+fn notify_low_balance(missing: Money) -> () {}
+
+@derive(Data)
+struct Config { port: Int = 8080 }
+
+@derive(Error, Debug)
+enum ConfigError {
+    @{ msg: "cannot read the configuration", source: cause }
+    Read(cause: FsError),
+    @{ msg: "invalid TOML", source: cause }
+    Parse(cause: TomlError),
+    @{ msg: "{reason}" }
+    Invalid(reason: Str),
+}
+
+impl Config {
+    fn validate(self) -> () fails ConfigError {
+        if self.port == 0 { fail .Invalid(reason: "port must not be 0"); }
+    }
+}
+
+fn run(cfg: Config) -> () fails Error {}
