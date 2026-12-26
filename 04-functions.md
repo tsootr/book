@@ -95,7 +95,7 @@ val c = format_price(amount: 9.5, decimals: 0, symbol: false);   // "10 EUR"
 
 Rules:
 
-- Positional arguments come first, named arguments after them, in any order.
+- Positional arguments come first, named arguments after them, in any order. After a named one, `symbol` is short for `symbol: symbol`.
 - **`true`, `false` and numbers should be named in calls of functions with more than 2 parameters**, except a number that comes first. The `unnamed-literal-arg` lint is on by default: `format_price(9.5, "USD", 0, false)` warns and suggests `decimals: 0, symbol: false`.
 - Default values are evaluated at each call, in the caller's context.
 - A method of a trait has its default values in the trait. An `impl` of the trait can't give others ([09](09-traits-and-generics.md)).
