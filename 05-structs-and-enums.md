@@ -356,10 +356,10 @@ Two attributes fix the layout of a struct, for data whose bytes are defined by s
 
 | Attribute | Layout |
 |---|---|
-| `@repr(C)` | fields in declaration order; each field starts at a multiple of its alignment (the size of a number, the alignment of the element for an array, the largest field alignment for a struct), and the size is rounded up to a multiple of the largest alignment. These are the rules of the C calling convention of each target, so the layout matches the operating system's and the drivers' structs |
+| `@repr(C)` | fields in declaration order; each field starts at a multiple of its alignment (the size of a number, the alignment of the element for an array, the largest field alignment for a struct), and the size is rounded up to a multiple of the largest alignment. A C compiler does the same, so the layout matches the structs of the operating system and of drivers |
 | `@repr(packed)` | fields in declaration order with no padding at all. For byte-exact formats: the blocks of quantized model weights ([gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#compressed-weights-qtensor)), headers of binary files |
 
-Both are allowed only on structs whose fields are all plain, and both can be combined with `@derive(Plain)`. Seeing a buffer of bytes as a buffer of structs (`Buffer.view<U>`, [gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#buffers)) requires a number type or a struct with one of these attributes, because the bytes must mean the same thing on every target. A field of a packed struct may sit at an unaligned position; reading it copies it out, which costs nothing on current processors.
+Both are allowed only on structs whose fields have a fixed layout themselves: numbers, `Bool`, `Char`, arrays of these, and other structs with one of the attributes. Both can be combined with `@derive(Plain)`. Seeing a buffer of bytes as a buffer of structs (`Buffer.view<U>`, [gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#buffers)) requires a number type or a struct with one of these attributes, because the bytes must mean the same thing on every target. A field of a packed struct may sit at an unaligned position; reading it copies it out, which costs nothing on current processors.
 
 ## Design rationale
 
