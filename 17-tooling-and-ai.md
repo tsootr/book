@@ -127,7 +127,7 @@ It works without extra annotations because of rules the language already has: a 
 
 ## Conventions for AI agents (`AGENTS.md`)
 
-`tsootr new` creates an `AGENTS.md` that tells AI coding agents how to work on the project:
+`tsootr new --service` creates an `AGENTS.md` that tells AI coding agents how to work on the project:
 
 ```markdown
 - Build/check: `tsootr check --format json`
