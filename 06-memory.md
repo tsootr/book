@@ -392,7 +392,7 @@ The closure-based API means a lock guard can never escape its critical section, 
 
 ### `Weak<T>`
 
-`Weak<T>` is a non-owning handle to an `Rc` allocation, used to break cycles. `weak.get()` returns `Option<Rc<T>>`. Cycles of strong `Rc`s leak. The `tsootr test --leaks` mode reports them.
+`Weak<T>` is a non-owning handle to an `Rc` allocation, used to break cycles. `weak.get()` returns `Option<Rc<T>>`. Cycles of strong `Rc`s leak. The `tsootr test --leaks` mode (*planned*) reports them.
 
 ### Prefer arenas for graphs
 

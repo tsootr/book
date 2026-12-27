@@ -44,7 +44,7 @@ $ tsootr new shorty --service
 $ cd shorty
 ```
 
-`--service` creates a web service skeleton: a `main` that starts an HTTP server, a `Dockerfile`, and an `AGENTS.md` file with instructions for AI assistants ([17](17-tooling-and-ai.md)). After this chapter, the project looks like this:
+`--service` (*planned*) creates a web service skeleton: a `main` that starts an HTTP server, a `Dockerfile`, and an `AGENTS.md` file with instructions for AI assistants ([17](17-tooling-and-ai.md)). After this chapter, the project looks like this:
 
 ```text
 shorty/
@@ -499,6 +499,8 @@ In a terminal the log lines are shown in a readable form; when the output goes t
 [Chapter 21](21-project-log-analyzer.md) builds a command-line tool that reads these lines.
 
 ## Building and deploying
+
+`--release` and `--target` are *planned*. For now, `tsootr build` writes `target/debug/shorty` for Linux on x86-64.
 
 ```console
 $ tsootr build --release --target linux-x64

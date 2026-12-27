@@ -65,7 +65,7 @@ main.tsr
 tsootr run                # build (debug) and run
 tsootr test               # run all tests
 tsootr fmt                # format the code; the format isn't configurable
-tsootr build --release    # build an optimised program
+tsootr build --release    # build an optimised program (planned)
 ```
 
 Tsootr compiles ahead of time to native code. Debug builds are tuned to compile fast; release builds produce one self-contained executable file (about 1–2 MB for a small HTTP server). Every command is listed in the [CLI reference](https://github.com/tsootr/reference/blob/main/cli.md).

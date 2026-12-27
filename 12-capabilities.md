@@ -230,7 +230,7 @@ fn send_invoice(inv: Invoice) -> () fails MailError with Mailer;  // can only ma
 fn sync(inv: Invoice) -> () fails Error with Net, Fs, Clock;      // broad: review carefully
 ```
 
-`tsootr audit caps` lists the capabilities each package and dependency uses. A dependency that suddenly needs `Process` or `Fs` stands out in review. This is supply-chain defence for free.
+`tsootr audit caps` (*planned*) lists the capabilities each package and dependency uses. A dependency that suddenly needs `Process` or `Fs` stands out in review. This is supply-chain defence for free.
 
 ## Design rationale
 

@@ -214,14 +214,14 @@ A rewrite that is supposed to change nothing (a simplification, an optimisation,
 
 | Question | Use |
 |---|---|
-| does this function still do what it did before my change? | `tsootr equiv`, a command: nothing to write |
+| does this function still do what it did before my change? | `tsootr equiv`, a command: nothing to write (*planned*) |
 | do these two implementations of a trait behave the same? | `expect_equivalent`, in a test that stays in the project |
 
 Both look for a **difference**. Finding one is certain: they print an input that shows it. Finding none is evidence, not proof, because only the generated inputs were tried.
 
 ### Old and new version of a function: `tsootr equiv`
 
-`tsootr equiv` finds the functions whose body changed since a git revision, builds both versions, and runs them on the same inputs:
+*Planned.* `tsootr equiv` finds the functions whose body changed since a git revision, builds both versions, and runs them on the same inputs:
 
 ```
 $ tsootr equiv --base main
@@ -273,7 +273,7 @@ fuzz "request parser never panics" (data: Bytes) {
 }
 ```
 
-`tsootr fuzz <name>` runs coverage-guided fuzzing (libFuzzer-compatible) and saves the corpus in `fuzz/<name>/`. `tsootr test` re-runs every corpus entry as an ordinary regression test. Contracts ([17](17-tooling-and-ai.md#contracts)) act as additional oracles during fuzzing.
+*Planned.* `tsootr fuzz <name>` runs coverage-guided fuzzing (libFuzzer-compatible) and saves the corpus in `fuzz/<name>/`. `tsootr test` re-runs every corpus entry as an ordinary regression test. Contracts ([17](17-tooling-and-ai.md#contracts)) act as additional oracles during fuzzing.
 
 ## Testing concurrent code
 
@@ -282,7 +282,7 @@ fuzz "request parser never panics" (data: Bytes) {
 - Execution is single-threaded and the interleaving is chosen by a seeded PRNG.
 - Fake time: `sleep(10m)` completes instantly once every task is blocked (with `FakeClock`).
 - Tasks, `spawn` and shared state with `Mutex` are taught in [chapter 13](13-concurrency.md); this section is for when you get there.
-- `--explore=1000` runs the test under 1000 different interleavings. Each failure prints its seed, and `tsootr test --seed 0x5eed...` replays it exactly.
+- `--explore=1000` (*planned*) runs the test under 1000 different interleavings. Each failure prints its seed, and `tsootr test --seed 0x5eed...` replays it exactly.
 
 ```tsootr
 @deterministic
@@ -343,9 +343,11 @@ bench "json encode 1k users" {
 }
 ```
 
-`tsootr bench` reports time per iteration, allocations and bytes allocated per iteration. `--save base` and `--compare base` detect regressions.
+*Planned.* `tsootr bench` reports time per iteration, allocations and bytes allocated per iteration. `--save base` and `--compare base` detect regressions.
 
 ## Coverage, mutation testing, and leak checks
+
+*Planned.*
 
 - `tsootr test --coverage` gives line and branch coverage (lcov/HTML).
 - `tsootr test --mutate` mutates operators and constants and reports mutants that survive, i.e. code your tests don't really check.

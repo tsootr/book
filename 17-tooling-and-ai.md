@@ -54,12 +54,12 @@ error[E0302]: `names` is used later (line 4)
 ```
 
 - `tsootr explain E0302` prints a longer explanation with examples of wrong and corrected code, offline.
-- `tsootr fix` applies every machine-applicable fix.
+- `tsootr fix` (*planned*) applies every machine-applicable fix.
 - The compiler **stops guessing early**: after an error it does not cascade into dozens of follow-up errors. Each reported error is meant to be a real problem.
 
 ## Language server
 
-`tsootr lsp` implements the Language Server Protocol (LSP), the standard way editors talk to language tools, with completion, hover (which shows conventions and capabilities), go-to-definition, find references, rename, inlay hints (inferred types, `move`/`copy` points), code actions (fix-its), semantic tokens, and test and benchmark code lenses.
+*Planned.* `tsootr lsp` implements the Language Server Protocol (LSP), the standard way editors talk to language tools, with completion, hover (which shows conventions and capabilities), go-to-definition, find references, rename, inlay hints (inferred types, `move`/`copy` points), code actions (fix-its), semantic tokens, and test and benchmark code lenses.
 
 Agent-oriented extensions over the same server:
 
@@ -84,14 +84,14 @@ fn transfer(mut from: Account, mut to: Account, amount: Money) -> ()
 { ... }
 ```
 
-- **Specification for generated code.** A model asked to implement `transfer` gets a precise, machine-checked target. `tsootr context transfer` includes the contracts.
+- **Specification for generated code.** A model asked to implement `transfer` gets a precise, machine-checked target. `tsootr context transfer` (*planned*) includes the contracts.
 - **Free test oracles.** Property tests and fuzzers use `requires` to filter inputs and `ensures` to judge outputs ([16](16-contracts.md#contracts-and-testing)), so an AI-written change that breaks a contract fails right away, with clause-level blame.
 - **Checked in debug builds, tests and fuzzing.** Release builds check nothing, and `--contracts=all|pub|none` chooses the checks of the others. Because contracts are pure, removing them never changes behaviour.
 - **Shared specs for fakes.** Contracts on capability trait methods bind both the production implementation and the test fakes ([16](16-contracts.md#contracts-on-trait-methods)).
 
 ## Reviewing a rewrite
 
-AI assistants often rewrite code that already works, to simplify it or make it faster. The result usually looks right, and the tests usually pass, but neither shows that the behaviour is the same. `tsootr equiv` compares each changed function with its earlier version on generated inputs and prints an input for which they differ ([11](11-testing.md#checking-that-behaviour-did-not-change)).
+AI assistants often rewrite code that already works, to simplify it or make it faster. The result usually looks right, and the tests usually pass, but neither shows that the behaviour is the same. `tsootr equiv` (*planned*) compares each changed function with its earlier version on generated inputs and prints an input for which they differ ([11](11-testing.md#checking-that-behaviour-did-not-change)).
 
 This changes what the reviewer has to do. Instead of reading every line for a subtle change, they read a short list of differences and decide which were intended, then look at the functions reported as not checked. An agent can do the first pass itself: run `tsootr equiv --json`, fix the differences it didn't intend, and explain the others.
 
@@ -99,7 +99,7 @@ It works without extra annotations because of rules the language already has: a 
 
 ## Lints
 
-`tsootr lint` is part of `tsootr check`. Lints have stable names and three levels (`allow`, `warn`, `deny`), set in `tsootr.toml` under `[lints]`. The exact rules are in the [reference](https://github.com/tsootr/reference/blob/main/cli.md#lints). Setting the level of a lint marked *planned* is an error until it is built.
+Lints are part of `tsootr check`. Lints have stable names and three levels (`allow`, `warn`, `deny`), set in `tsootr.toml` under `[lints]`. The exact rules are in the [reference](https://github.com/tsootr/reference/blob/main/cli.md#lints). Setting the level of a lint marked *planned* is an error until it is built.
 
 | Lint | Default | Catches |
 |---|---|---|
@@ -127,7 +127,7 @@ It works without extra annotations because of rules the language already has: a 
 
 ## Conventions for AI agents (`AGENTS.md`)
 
-`tsootr new --service` creates an `AGENTS.md` that tells AI coding agents how to work on the project:
+*Planned.* `tsootr new --service` creates an `AGENTS.md` that tells AI coding agents how to work on the project:
 
 ```markdown
 - Build/check: `tsootr check --format json`
@@ -140,6 +140,8 @@ It works without extra annotations because of rules the language already has: a 
 ```
 
 ## Editor and CI integration
+
+*Planned.*
 
 - `tsootr ci` runs `fmt --check`, `check`, `lint`, `test --deterministic`, `audit` and `build --release`, with output tuned for CI logs (GitHub Actions annotations, JUnit XML).
 - `tsootr watch` re-runs `check`/`test` on save.

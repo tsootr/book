@@ -289,6 +289,8 @@ fn run_worker(queue: Queue) -> () fails QueueError with Net, Clock {
 
 ## Contracts in tooling
 
+*Planned.*
+
 - `tsootr doc` shows the contracts of each function, as well as reusable contracts as their own items.
 - LSP hover shows them, and `tsootr context <fn>` ([17](17-tooling-and-ai.md#language-server)) includes them, because they are the most valuable part of a signature to give a model.
 - `tsootr query 'violates(positive)'` finds the call sites where a contract was violated in recent test runs.

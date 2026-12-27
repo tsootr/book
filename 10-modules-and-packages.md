@@ -61,13 +61,13 @@ import myapp/users.{User};      // error[E1201]: a package imports its own modul
 
 Rules:
 
-- Inside a package, its own modules must be imported with `~`. Importing them through the package's name is an error, and `tsootr fix` rewrites such imports.
+- Inside a package, its own modules must be imported with `~`. Importing them through the package's name is an error, and `tsootr fix` (*planned*) rewrites such imports.
 - Black-box tests in `tests/` also use `~`. Because they live outside `src/`, they see only `pub` items, exactly like code in another package. The files of one directory in `tests/` form one module, so a helper in one of them can be used in the others.
 - `~` never reaches outside the current package. Other packages, including other packages of the same workspace, are imported by their full name.
 - Diagnostics write the modules of your package as you do, with `~`. Generated documentation and `tsootr query` show the full name (`myapp/users.find`), because a reader of those may be looking at several packages at once.
 - Paths are always complete: there are no paths relative to the current file (such as "the directory above this one"). Renaming a file, or splitting it into several files of the same directory, never changes its imports, and the same import line means the same module in every file.
 
-**Renaming a package** changes `name` in `tsootr.toml`. Packages that *use* it must update their own imports, which `tsootr fix --rename old=new` does for them.
+**Renaming a package** changes `name` in `tsootr.toml`. Packages that *use* it must update their own imports, which `tsootr fix --rename old=new` (*planned*) does for them.
 
 ### Import rules
 
@@ -169,7 +169,7 @@ A package can use another one from a directory of the same computer, for example
 
 The name is the one that the package gives itself in its own `tsootr.toml`. Its modules are imported with it: `import acme/shapes;`, or `import acme/shapes/round.{Circle};` for the directory `src/round/`. You see only what is `pub` there. Its tests stay out of your program.
 
-A package without a `path` comes from the network:
+A package without a `path` comes from the network (*planned*):
 
 - Packages are identified by URL-like paths (`github.com/acme/billing`), resolved through a **content-addressed proxy** with a transparency log (`tsootr.sum`-style hashes live in `tsootr.lock`).
 - Version selection uses **minimal version selection**: the build always uses the lowest version that satisfies every requirement. It is deterministic, needs no SAT solver, and a new release upstream can't silently change your build.

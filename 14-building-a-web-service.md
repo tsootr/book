@@ -382,9 +382,9 @@ fn find_by_email(db: Db, email: Str) -> Option<User> fails sql.Error with Net {
 
 - `sql"..."` is a **SQL template literal**: each interpolation becomes a bound parameter, never string concatenation, so SQL injection is impossible by construction. Passing a plain `Str` where a `SqlTemplate` is expected is a compile error.
 - `@derive(Row)` maps columns to fields, and mismatches produce clear errors.
-- With `tsootr build --check-sql` (backed by a configured dev database or a schema file), the compiler checks queries against the schema: column names, parameter types and result types.
+- *Planned:* with `tsootr build --check-sql` (backed by a configured dev database or a schema file), the compiler checks queries against the schema: column names, parameter types and result types.
 - Transactions are RAII values: `tx = try db.begin()`. If `tx` is dropped without `commit()`, it rolls back.
-- `tsootr db migrate` runs versioned migrations from `migrations/`.
+- `tsootr db migrate` (*planned*) runs versioned migrations from `migrations/`.
 
 The same template-literal mechanism protects other injection-prone formats: `html"..."` (HTML-aware escaping, see [HTML pages](#html-pages)), `shell"..."` (argv building, no shell), `url"..."` (percent-encoding). Libraries can add their own formats ([15](15-metaprogramming.md#template-literals)).
 

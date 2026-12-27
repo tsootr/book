@@ -479,6 +479,8 @@ Both forms of output are tested, because both are part of what the tool promises
 
 ## Installing
 
+`--release` and `--target` are *planned*. For now, `tsootr build` writes `target/debug/logstat` for Linux on x86-64.
+
 ```console
 $ tsootr build --release
 $ cp target/release/logstat ~/.local/bin/
