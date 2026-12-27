@@ -241,6 +241,15 @@ println(total);
 
 Inside a non-escaping closure, assigning to a variable of the enclosing function mutates it, so that variable must be `mut` (see [02 — scoping rules](02-basics.md#scoping-rules)). Variables declared inside the closure are local to it. An escaping closure can't mutate the enclosing function's variables.
 
+A chain of iterators runs the closures of `filter` and `map` later, but still inside the same expression. So they can read the variables around them, and can't change them ([closures in a chain](https://github.com/tsootr/reference/blob/main/functions.md#closures-in-a-chain)):
+
+```tsootr
+val temperatures = [14, 17, 15, 19];
+val warmer = (1..temperatures.len()).filter(fn(i) => temperatures[i] > temperatures[i - 1]).count();
+println(warmer);
+// Output: 2
+```
+
 An escaping closure that captures by move owns its captures. A closure value is `Copy` only if all its captures are, and `Send` only if all its captures are. A closure that isn't `Send`, such as one that captured an `Rc`, can be called and passed to functions like `map`, but not stored or returned ([13](13-concurrency.md#functions-and-tasks)).
 
 ### Capture lists (optional)
