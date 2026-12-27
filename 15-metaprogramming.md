@@ -125,7 +125,7 @@ Attributes read by the compiler itself:
 | `@tailrec` | the function calls itself without needing more memory ([04](04-functions.md#recursion-and-tail-calls)) |
 | `@test`-family: `@skip`, `@only`, `@slow`, `@integration`, `@timeout`, `@flaky`, `@cases`, `@deterministic` | see [11](11-testing.md) |
 | `@extern(c, "name")`, `@blocking` | interop (see [calling C](https://github.com/tsootr/reference/blob/main/interop.md)) |
-| `@system`, `@extern_callback(c)` | the system layer; only in the standard library and the runtime ([system layer](https://github.com/tsootr/reference/blob/main/system-layer.md)) |
+| `@system`, `@extern_callback(c)` | the system layer; only in the standard library, the runtime, and packages that ask for it ([system layer](https://github.com/tsootr/reference/blob/main/system-layer.md)) |
 
 ### Attributes read by derives
 
