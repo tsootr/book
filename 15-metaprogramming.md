@@ -264,7 +264,7 @@ pub trait TemplateFormat {
 | `url"…"` | [std/encoding](https://github.com/tsootr/std-docs/blob/main/encoding.md#url) | `Url` | percent-encoded parts |
 | `term"…"` | [std/term](https://github.com/tsootr/std-docs/blob/main/term.md#styles-styled-and-term) | `Styled` | styled values keep their style; other values become plain text, with control characters made visible |
 | `re"…"` | [std/regex](https://github.com/tsootr/std-docs/blob/main/regex.md#the-re-literal) | `Regex` | none: the pattern is checked and compiled at compile time |
-| `shell"…"` | [std/os](https://github.com/tsootr/std-docs/blob/main/os.md#subprocesses-command-capability-process) | `Command` arguments | separate arguments, never parsed by a shell |
+| `shell"…"` | [std/os](https://github.com/tsootr/std-docs/blob/main/os.md#other-programs-command-capability-programs) | `Command` arguments | separate arguments, never parsed by a shell |
 
 ## Design rationale
 

@@ -47,7 +47,8 @@ Inside a function declared `with Clock`, the name `Clock` denotes the current im
 | [`Rand`](https://github.com/tsootr/std-docs/blob/main/os.md) | randomness | `SystemRand` (CSPRNG) | `SeededRand.new(seed)` |
 | [`Log`](https://github.com/tsootr/std-docs/blob/main/log.md) | structured logging, tracing spans | `Logger` (`Logger.from_env()`) | `CaptureLog` (assertable) |
 | [`Stdio`](https://github.com/tsootr/std-docs/blob/main/io.md) | stdin/stdout/stderr (`println` needs it) | `SystemStdio` | `CaptureStdio` |
-| [`Process`](https://github.com/tsootr/std-docs/blob/main/os.md) | spawning subprocesses, exit | `SystemProcess` | `FakeProcess` |
+| [`Process`](https://github.com/tsootr/std-docs/blob/main/os.md) | signals, exit | `SystemProcess` | none yet |
+| [`Programs`](https://github.com/tsootr/std-docs/blob/main/os.md#other-programs-command-capability-programs) (import it from `std/os`) | starting other programs | `SystemPrograms` | `FakePrograms` |
 | [`Metrics`](https://github.com/tsootr/std-docs/blob/main/metrics.md) | counters, gauges, histograms | `PromMetrics` / `OtlpMetrics` | `CaptureMetrics` |
 | [`Gpu`](https://github.com/tsootr/std-docs/blob/main/gpu.md) | GPU devices, memory and kernel launches | `SystemGpu` | `CpuGpu` (runs kernels on the CPU, checks races) |
 
