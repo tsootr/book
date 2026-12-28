@@ -99,7 +99,7 @@ It works without extra annotations because of rules the language already has: a 
 
 ## Lints
 
-Lints are part of `tsootr check`. Lints have stable names and three levels (`allow`, `warn`, `deny`), set in `tsootr.toml` under `[lints]`. The exact rules are in the [reference](https://github.com/tsootr/reference/blob/main/cli.md#lints). Setting the level of a lint marked *planned* is an error until it is built.
+Lints are part of `tsootr check`. Lints have stable names and three levels (`allow`, `warn`, `deny`), set in `tsootr.toml` under `[lints]`. The exact rules are in the [reference](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md#lints). Setting the level of a lint marked *planned* is an error until it is built.
 
 | Lint | Default | Catches |
 |---|---|---|

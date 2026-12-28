@@ -11,7 +11,7 @@ Tsootr separates three kinds of "something went wrong":
 There are no exceptions. Every expected failure is visible in the function's signature, and every call that can fail is marked.
 
 
-> The exact rules of this chapter are in the reference: [errors](https://github.com/tsootr/reference/blob/main/errors.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [errors](https://github.com/tsootr/lang/blob/main/docs/reference/errors.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Optionals: `Option<T>`
 

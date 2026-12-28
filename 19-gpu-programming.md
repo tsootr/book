@@ -39,7 +39,7 @@ fn main() -> () fails Error {
 ```
 
 
-> The exact rules of this chapter are in the reference: [kernels](https://github.com/tsootr/reference/blob/main/kernels.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [kernels](https://github.com/tsootr/reference/blob/main/kernels.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## How a GPU runs code
 
@@ -275,7 +275,7 @@ test "scale_add matches the CPU version" for (xs: List<Float32>) in any {
 }
 ```
 
-`CpuGpu` runs every thread on the CPU, in a fixed, reproducible order, with every bounds check and race check active. It emulates subgroups of a chosen size (`CpuGpu.new(subgroup: 32)`), so code that assumes one size is caught by running the tests with another. `tsootr test --gpu=all` runs the same tests again on each real GPU backend of the machine ([CLI](https://github.com/tsootr/reference/blob/main/cli.md#tsootr-test-flags)).
+`CpuGpu` runs every thread on the CPU, in a fixed, reproducible order, with every bounds check and race check active. It emulates subgroups of a chosen size (`CpuGpu.new(subgroup: 32)`), so code that assumes one size is caught by running the tests with another. `tsootr test --gpu=all` runs the same tests again on each real GPU backend of the machine ([CLI](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md#flags)).
 
 ## Targets
 

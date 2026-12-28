@@ -363,7 +363,7 @@ pub fn run(cmd: Command) -> () fails Error with Fs, Stdio {
 
 `main` is two lines on purpose. Everything else is in `run`, which takes the parsed command and states its capabilities, so tests call it directly with a fake file system and captured output.
 
-The exit code tells a script what happened, without reading the output ([runtime](https://github.com/tsootr/reference/blob/main/runtime.md#exit-codes)):
+The exit code tells a script what happened, without reading the output ([runtime](https://github.com/tsootr/lang/blob/main/docs/rules/28-runtime.md#the-end-of-a-program)):
 
 | Code | When | Example |
 |---|---|---|
@@ -486,7 +486,7 @@ $ tsootr build --release
 $ cp target/release/logstat ~/.local/bin/
 ```
 
-The program is one file with no dependencies, so copying it is the whole installation. To build it for other systems, add `--target`: `linux-arm64`, `macos-arm64`, `windows-x64` ([CLI](https://github.com/tsootr/reference/blob/main/cli.md)).
+The program is one file with no dependencies, so copying it is the whole installation. To build it for other systems, add `--target`: `linux-arm64`, `macos-arm64`, `windows-x64` ([CLI](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md)).
 
 ## Where to go next
 

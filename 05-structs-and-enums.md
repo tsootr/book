@@ -3,7 +3,7 @@
 Programs model things: a user, an order, the result of a payment. Tsootr has two ways to define such data. A **struct** groups several values that all exist together: a user has an id *and* an email *and* a name. An **enum** is one of several alternatives: a payment is *either* approved *or* declined with a reason. This chapter shows how to declare, build and read both, how to attach methods to them with `impl`, and how attributes such as `@derive` give them standard behaviour. Behaviour shared by many types comes later, with [traits](09-traits-and-generics.md).
 
 
-> The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/reference/blob/main/types.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/types.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Structs
 
@@ -74,7 +74,7 @@ pub struct Point {
 }
 ```
 
-The exact rules are in the reference: [types](https://github.com/tsootr/reference/blob/main/types.md#structs).
+The exact rules are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/types.md#structs).
 
 ### Field access and mutation
 
@@ -249,7 +249,7 @@ Nothing is automatic: without `@derive(Eq)`, `a == b` is a compile error. That w
 | `Wire` | `wire.encode` / `wire.decode` / `wire.view`, and Protocol Buffers | [std/wire](https://github.com/tsootr/std-docs/blob/main/wire.md) |
 | `Error`, `Problem` | can be used as an error, and as an HTTP error response | [08](08-errors.md#designing-error-types) |
 
-On an enum, `Debug` shows the variant name and its data, without the enum's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for an enum whose variants have no data, and shows the variant name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/reference/blob/main/builtin-types.md#how-values-are-shown).
+On an enum, `Debug` shows the variant name and its data, without the enum's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for an enum whose variants have no data, and shows the variant name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/lang/blob/main/docs/rules/22-built-in-types.md#how-values-are-shown).
 
 A derive is checked like hand-written code: deriving `Eq` on a type with a field that can't be compared is an error that names the field.
 

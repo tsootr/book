@@ -68,7 +68,7 @@ tsootr fmt                # format the code; the format isn't configurable
 tsootr build --release    # build a program without contract checks, in target/release
 ```
 
-Tsootr compiles ahead of time to native code. Debug builds are tuned to compile fast; release builds produce one self-contained executable file (about 1–2 MB for a small HTTP server). Every command is listed in the [CLI reference](https://github.com/tsootr/reference/blob/main/cli.md).
+Tsootr compiles ahead of time to native code. Debug builds are tuned to compile fast; release builds produce one self-contained executable file (about 1–2 MB for a small HTTP server). Every command is listed in the [CLI reference](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md).
 
 ## A first program
 
@@ -106,7 +106,7 @@ Line by line:
 
 ## How to read this book
 
-The chapters build on each other: chapters 2 to 9 teach the language itself, chapters 10 to 13 how programs are organised, tested and made concurrent, and chapter 14 builds a web service with all of it. Chapters 15 to 19 cover advanced topics you can read when you need them. The [language reference](https://github.com/tsootr/reference/blob/main/README.md) states the exact rules, and the [standard library reference](https://github.com/tsootr/std-docs/blob/main/README.md) documents every module.
+The chapters build on each other: chapters 2 to 9 teach the language itself, chapters 10 to 13 how programs are organised, tested and made concurrent, and chapter 14 builds a web service with all of it. Chapters 15 to 19 cover advanced topics you can read when you need them. The [language reference](https://github.com/tsootr/lang/blob/main/docs/reference/README.md) states the exact rules, and the [standard library reference](https://github.com/tsootr/std-docs/blob/main/README.md) documents every module.
 
 ## The shape of a Tsootr program
 
@@ -130,6 +130,6 @@ A one-page map of the syntax you will meet in the next chapters:
 
 ## What Tsootr is not
 
-- **Not a systems language.** There are no raw pointers, no inline assembly and no manual allocation. Interop with C exists but stays at the edges (see [calling C](https://github.com/tsootr/reference/blob/main/interop.md)).
+- **Not a systems language.** There are no raw pointers, no inline assembly and no manual allocation. Interop with C exists but stays at the edges (see [calling C](https://github.com/tsootr/lang/blob/main/docs/reference/calling-c.md)).
 - **No background memory collector.** Memory is freed at a predictable point: when the variable that owns it goes out of scope ([06](06-memory.md)).
 - **Not "clever".** There is no inheritance, no function overloading, no implicit conversions, no exceptions and no user-defined operators beyond a fixed set of traits. When there are two ways to write something, the formatter or the linter picks one.

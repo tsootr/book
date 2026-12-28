@@ -15,7 +15,7 @@ The whole model fits in five rules:
 Shared ownership exists (`Rc`, `Arc`), but you must ask for it explicitly, and shared data is read-only unless it sits behind a synchronisation type.
 
 
-> The exact rules of this chapter are in the reference: [memory](https://github.com/tsootr/reference/blob/main/memory.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [memory](https://github.com/tsootr/lang/blob/main/docs/reference/memory.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Values all the way down
 
@@ -299,7 +299,7 @@ Rules:
 - `drop` runs exactly once, when the owner goes out of scope, unless the value was moved elsewhere (the new owner drops it).
 - Locals are dropped in **reverse declaration order**. Struct fields are dropped in **declaration order** after the struct's own `drop` (if any). List elements are dropped front to back.
 - `drop` must not fail (`-> ()` only) and should not block for long. Long cleanup belongs in an explicit `close()`-style method with a `fails` clause (`fn close(own self) -> () fails IoError`). `drop` is the safety net.
-- Panics unwind the current task and run `drop` for everything in scope (see [Runtime](https://github.com/tsootr/reference/blob/main/runtime.md#panics)).
+- Panics unwind the current task and run `drop` for everything in scope (see [Runtime](https://github.com/tsootr/lang/blob/main/docs/reference/runtime.md#panics)).
 - A trait's method doesn't mention the capabilities that one type needs, so the `impl` block does: `with Fs`. Creating a `TempDir` then needs `Fs`, and the value keeps it for its `drop` ([12](12-capabilities.md#capabilities-that-a-value-keeps)).
 - You cannot call `drop` directly. To destroy a value early, use `discard(x)` (a function with an `own` parameter that does nothing), or end its scope.
 

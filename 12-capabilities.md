@@ -20,7 +20,7 @@ test "greets in the morning" {
 No mocks, no interfaces threaded by hand through ten layers, no global state. (`test "…" { … }` declares a test, and `expect` checks a condition inside it: see [11](11-testing.md).)
 
 
-> The exact rules of this chapter are in the reference: [capabilities](https://github.com/tsootr/reference/blob/main/capabilities.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [capabilities](https://github.com/tsootr/lang/blob/main/docs/reference/capabilities.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## What a capability is
 
@@ -250,7 +250,7 @@ fn main() -> () with Fs, Stdio {
 }
 ```
 
-A `main` without a clause holds every capability. `tsootr audit --caps` shows which ones a program uses, and the clause that would be enough. It also lists the packages with system code or functions of C, because the compiler can't check what those do ([reference](https://github.com/tsootr/reference/blob/main/cli.md#tsootr-audit---caps)).
+A `main` without a clause holds every capability. `tsootr audit --caps` shows which ones a program uses, and the clause that would be enough. It also lists the packages with system code or functions of C, because the compiler can't check what those do ([reference](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md#what-a-package-may-do)).
 
 The implementations of the system, such as `SystemFs`, can be named only in `main` and in `@integration` tests. A function that could name them would get round the capabilities that its caller provides.
 

@@ -3,7 +3,7 @@
 Service code needs a lot of generated code: JSON and SQL mapping, validation, routing, OpenAPI schemas. Tsootr provides **one** metaprogramming mechanism: ordinary Tsootr code that runs at compile time, with typed reflection. There are no text macros, no token macros and no external code generators.
 
 
-> The exact rules of this chapter are in the reference: [compile-time code and attributes](https://github.com/tsootr/reference/blob/main/attributes.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [compile-time code and attributes](https://github.com/tsootr/lang/blob/main/docs/reference/compile-time.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## `comptime` evaluation
 
@@ -124,8 +124,8 @@ Attributes read by the compiler itself:
 | `@internal` | public for technical reasons only: `tsootr doc` leaves it out |
 | `@tailrec` | the function calls itself without needing more memory ([04](04-functions.md#recursion-and-tail-calls)) |
 | `@test`-family: `@skip`, `@only`, `@slow`, `@integration`, `@timeout`, `@flaky`, `@cases`, `@deterministic` | see [11](11-testing.md) |
-| `@extern(c, "name")`, `@blocking` | interop (see [calling C](https://github.com/tsootr/reference/blob/main/interop.md)) |
-| `@system`, `@extern_callback(c)` | the system layer; only in the standard library, the runtime, and packages that ask for it ([system layer](https://github.com/tsootr/reference/blob/main/system-layer.md)) |
+| `@extern(c, "name")`, `@blocking` | interop (see [calling C](https://github.com/tsootr/lang/blob/main/docs/reference/calling-c.md)) |
+| `@system`, `@extern_callback(c)` | the system layer; only in the standard library, the runtime, and packages that ask for it ([system layer](https://github.com/tsootr/lang/blob/main/docs/reference/system-layer.md)) |
 
 ### Attributes read by derives
 

@@ -8,7 +8,7 @@ Tsootr's concurrency model fits in one sentence: **lightweight tasks, spawned in
 - **Race-free.** Values can't be aliased ([chapter 6](06-memory.md)), and the compiler checks every capture, so data races are compile errors.
 
 
-> The exact rules of this chapter are in the reference: [concurrency](https://github.com/tsootr/reference/blob/main/concurrency.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [concurrency](https://github.com/tsootr/lang/blob/main/docs/reference/tasks.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Tasks and scopes
 
@@ -436,7 +436,7 @@ There is deliberately no *detached* spawn, that is, no way to start a task that 
 
 - All `std` I/O is non-blocking under the hood. A task waiting on I/O frees its OS thread.
 - A long CPU-bound computation doesn't block other tasks forever: the runtime can pause it at the end of each loop iteration and at the start of each function call, to let other tasks run (this is called *preemption*). Request latency stays bounded.
-- Calls into foreign code marked `@blocking` run on a separate blocking pool (see [calling C](https://github.com/tsootr/reference/blob/main/interop.md#calls)).
+- Calls into foreign code marked `@blocking` run on a separate blocking pool (see [calling C](https://github.com/tsootr/lang/blob/main/docs/rules/25-calling-c.md#calls)).
 
 ## The runtime model
 

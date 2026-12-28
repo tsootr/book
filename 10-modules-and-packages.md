@@ -3,7 +3,7 @@
 A program soon grows beyond one file, and it uses code written by other people. *Modules* organise your own code into directories with clear boundaries: what is public and what stays private. *Packages* are the unit you publish and depend on, with a version and a lock file that fixes exactly which versions are used. This chapter shows how modules, imports and visibility work, how a package is described in `tsootr.toml`, and how dependencies are chosen and checked.
 
 
-> The exact rules of this chapter are in the reference: [modules and packages](https://github.com/tsootr/reference/blob/main/modules.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [modules and packages](https://github.com/tsootr/lang/blob/main/docs/reference/modules.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Modules
 
@@ -75,7 +75,7 @@ Rules:
 - There are no glob imports (`.*`). Every name in scope comes from somewhere you can see, which helps readers, grep and AI tools.
 - Unused imports are an error.
 - Import cycles between modules are a compile error. The message shows the cycle and suggests extracting the shared part.
-- The **prelude** is imported implicitly. It contains the built-in types (`Int`, `Str`, `List`, `Map`, `Set`, `Option`, `Result`, `Box`, `Rc`, `Arc`, …), the core traits, `print`/`println`, `assert`, `panic`, `todo`, `unreachable`, `sleep` and `timeout`, and the lowercase capability modules `fs`, `net`, `env`, `rand` and `log` ([12](12-capabilities.md#two-ways-to-call-a-capability-loginfo-and-loginfo)). See [Built-in types](https://github.com/tsootr/reference/blob/main/builtin-types.md) and [std/prelude](https://github.com/tsootr/std-docs/blob/main/prelude.md).
+- The **prelude** is imported implicitly. It contains the built-in types (`Int`, `Str`, `List`, `Map`, `Set`, `Option`, `Result`, `Box`, `Rc`, `Arc`, …), the core traits, `print`/`println`, `assert`, `panic`, `todo`, `unreachable`, `sleep` and `timeout`, and the lowercase capability modules `fs`, `net`, `env`, `rand` and `log` ([12](12-capabilities.md#two-ways-to-call-a-capability-loginfo-and-loginfo)). See [Built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md) and [std/prelude](https://github.com/tsootr/std-docs/blob/main/prelude.md).
 - Your own names hide prelude names: a variable, parameter, function, type or import named `max` or `log` wins in its scope, with no error or warning. Writing `import std/log;` is allowed: it binds the same module and changes nothing.
 
 ## Visibility

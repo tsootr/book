@@ -3,7 +3,7 @@
 In Tsootr, blocks, `if` and `match` are **expressions**: they produce a value. Loops are statements (except `loop` with `break value`).
 
 
-> The exact rules of this chapter are in the reference: [expressions and control flow](https://github.com/tsootr/reference/blob/main/expressions.md). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [expressions and control flow](https://github.com/tsootr/lang/blob/main/docs/reference/expressions.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Blocks
 

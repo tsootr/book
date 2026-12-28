@@ -9,16 +9,16 @@ Code written this way keeps every guarantee of the language: no raw pointers, no
 This chapter lists the tools that make low-level code both safe and fast, and ends with a complete example. Calling C code is possible, but kept for one case: closed, binary-only vendor SDKs ([when C is still needed](#when-c-is-still-needed)).
 
 
-> The exact rules of this chapter are in the reference: [expressions](https://github.com/tsootr/reference/blob/main/expressions.md#indexing-and-bounds-checks) (bounds checks). Error codes are explained in [diagnostics](https://github.com/tsootr/reference/blob/main/diagnostics.md).
+> The exact rules of this chapter are in the reference: [expressions](https://github.com/tsootr/lang/blob/main/docs/reference/expressions.md#indexing) (bounds checks). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Integers of every width
 
 Binary formats and algorithms need exact control over numbers:
 
-- **Every width.** `Int8` … `Int128`, `UInt8` (`Byte`) … `UInt128` ([built-in types](https://github.com/tsootr/reference/blob/main/builtin-types.md#scalars)). 128-bit integers hold the product of two 64-bit numbers, which hashing and arithmetic on large numbers need constantly.
+- **Every width.** `Int8` … `Int128`, `UInt8` (`Byte`) … `UInt128` ([built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md#overview)). 128-bit integers hold the product of two 64-bit numbers, which hashing and arithmetic on large numbers need constantly.
 - **Overflow on purpose.** Ordinary arithmetic panics on overflow ([02](02-basics.md#arithmetic-and-overflow)). Hash functions and checksums *want* numbers to wrap around: they write `a +% b`, `a *% b`, or `wrapping_add`. The intent is visible, and an accidental overflow elsewhere is still caught.
 - **Full products.** `a.mul_wide(b)` gives the complete double-width product as two halves.
-- **Bits.** The operators `&`, `|`, `^`, `~`, `<<` and `>>` ([operators](https://github.com/tsootr/reference/blob/main/operators.md#bitwise-operators)), and the methods `rotate_left`, `rotate_right`, `count_ones`, `leading_zeros`, `trailing_zeros`, `swap_bytes`. They compile to single processor instructions.
+- **Bits.** The operators `&`, `|`, `^`, `~`, `<<` and `>>` ([operators](https://github.com/tsootr/lang/blob/main/docs/reference/operators.md#logic-and-bits)), and the methods `rotate_left`, `rotate_right`, `count_ones`, `leading_zeros`, `trailing_zeros`, `swap_bytes`. They compile to single processor instructions.
 - **Byte order.** `to_le_bytes`, `from_be_bytes`… convert between a number and its bytes, lowest byte first (little-endian) or highest byte first (big-endian).
 
 The complete tables are in [std/math](https://github.com/tsootr/std-docs/blob/main/math.md#integers).
@@ -108,9 +108,9 @@ A library is a package: a directory with a `tsootr.toml`, a version and a licens
 
 ## When C is still needed
 
-Only when the code doesn't exist as source: a closed, binary-only SDK from a hardware or payment vendor. For that case, a package can declare `[interop] c = true` and bind C functions with `@extern` ([calling C](https://github.com/tsootr/reference/blob/main/interop.md)), with the types of [std/interop](https://github.com/tsootr/std-docs/blob/main/interop.md) for text and objects of C. The rules confine C to that one package: application code can't use `@extern`, `tsootr audit` lists every interop package, and the declarations take only simple values. The example [gzip](https://github.com/tsootr/examples/tree/main/projects/gzip) is a small package of this kind. Everything that can be written in Tsootr should be, for the safety reasons above.
+Only when the code doesn't exist as source: a closed, binary-only SDK from a hardware or payment vendor. For that case, a package can declare `[interop] c = true` and bind C functions with `@extern` ([calling C](https://github.com/tsootr/lang/blob/main/docs/reference/calling-c.md)), with the types of [std/interop](https://github.com/tsootr/std-docs/blob/main/interop.md) for text and objects of C. The rules confine C to that one package: application code can't use `@extern`, `tsootr audit` lists every interop package, and the declarations take only simple values. The example [gzip](https://github.com/tsootr/examples/tree/main/projects/gzip) is a small package of this kind. Everything that can be written in Tsootr should be, for the safety reasons above.
 
-The standard library itself has no interop package. The parts that must talk to the kernel and to GPU drivers (the runtime, sockets and files, loading a GPU driver) are written in the **system layer**, a restricted form of Tsootr that only `std/` may use today, with addresses and calls into the operating system's libraries ([system layer](https://github.com/tsootr/reference/blob/main/system-layer.md)). Everything else in the standard library, including every codec, all cryptography, SIMD code and the GPU operations, is ordinary Tsootr with every check of the language.
+The standard library itself has no interop package. The parts that must talk to the kernel and to GPU drivers (the runtime, sockets and files, loading a GPU driver) are written in the **system layer**, a restricted form of Tsootr that only `std/` may use today, with addresses and calls into the operating system's libraries ([system layer](https://github.com/tsootr/lang/blob/main/docs/reference/system-layer.md)). Everything else in the standard library, including every codec, all cryptography, SIMD code and the GPU operations, is ordinary Tsootr with every check of the language.
 
 ## Worked example: CRC-32C
 
@@ -151,5 +151,5 @@ println("{update(0, b"123456789"):08x}");      // the standard check value
 
 - **Safe low-level features instead of an escape hatch.** Many languages let library authors switch off safety in marked blocks for speed. Experience shows that those blocks are where the memory-corruption vulnerabilities concentrate, and that most of them exist for a few recurring needs: reading numbers from bytes, skipping bounds checks in loops, vector instructions, precomputed tables. Tsootr provides each of those as a safe feature with a guaranteed cost instead.
 - **Guaranteed, documented bounds-check removal.** An optimisation that "usually" happens can't be relied on. Listing the cases, and reporting the remaining checks, lets authors write fast code on purpose instead of by luck.
-- **Not a systems language.** The [non-goals](https://github.com/tsootr/reference/blob/main/README.md#non-goals) still hold: ordinary code has no manual memory layout and no pointer arithmetic. This chapter is about computation on bytes and numbers, which libraries for web services need, not about writing kernels or drivers.
+- **Not a systems language.** The [non-goals](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#non-goals) still hold: ordinary code has no manual memory layout and no pointer arithmetic. This chapter is about computation on bytes and numbers, which libraries for web services need, not about writing kernels or drivers.
 - **C confined to packages that declare it.** A dependency tree where only named packages contain C is auditable; one where any package may contain it is not.
