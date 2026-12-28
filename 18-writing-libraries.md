@@ -144,7 +144,7 @@ println("{update(0, b"123456789"):08x}");      // the standard check value
 ```
 
 - It processes 4 bytes per step, with four table lookups and no branch, instead of one byte per step.
-- It uses no capability, so it can't do I/O, and `tsootr audit` (*planned*) shows it.
+- It uses no capability, so it can't do I/O, and the signatures show it.
 - Its tests check the published values, compare it with a one-byte-at-a-time version on random input, and measure its speed.
 
 ## Design rationale

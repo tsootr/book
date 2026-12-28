@@ -92,7 +92,7 @@ Use the lowercase form for ordinary calls. Use the capability name when you need
       = help: add `with Net` to the signature of `fetch_rates`
    ```
 
-2. **`main` holds `Std`.** It is the root of the program, where real implementations are wired in.
+2. **`main` holds `Std`, or what its clause names.** It is the root of the program, where real implementations are wired in. With a clause, `fn main() -> () with Net, Stdio`, the program can use these capabilities and no others ([below](#the-rights-of-a-program)).
 3. **Tests hold nothing by default.** A test that calls code needing `Net` without a `using Net = ...` fails at compile time, which makes accidental network calls in unit tests impossible. `@integration` tests may opt in to real capabilities with `test "x" with Net { ... }`.
 4. **Pure by default.** A function with no `with` clause cannot perform I/O, read the clock or use randomness. That makes it deterministic and trivial to test, cache or parallelise.
 5. **Closures capture the context.** A closure created where `Clock` is available keeps that `Clock`. A higher-order function like `List.map` therefore doesn't need to be polymorphic over effects: `xs.map(fn(x) => fetch(x))` works inside a `with Net` function.
@@ -230,7 +230,29 @@ fn send_invoice(inv: Invoice) -> () fails MailError with Mailer;  // can only ma
 fn sync(inv: Invoice) -> () fails Error with Net, Fs, Clock;      // broad: review carefully
 ```
 
-`tsootr audit caps` (*planned*) lists the capabilities each package and dependency uses. A dependency that suddenly needs `Process` or `Fs` stands out in review. This is supply-chain defence for free.
+### The rights of a program
+
+The clause of `main` says the same about a whole program. This one can read files and print, and nothing in it can open a connection, however deep in a dependency the code is:
+
+```tsootr
+fn main() -> () with Fs, Stdio {
+    println(fs.exists("no/such/file"));
+}
+// Output: false
+```
+
+When a new version of a dependency suddenly needs `Net`, the program doesn't compile any more:
+
+```tsootr compile_fail E1001
+fn main() -> () with Fs, Stdio {
+    // error[E1001]: `main` requires capability `Env`
+    println(env.args().len());
+}
+```
+
+A `main` without a clause holds every capability. `tsootr audit --caps` shows which ones a program uses, and the clause that would be enough. It also lists the packages with system code or functions of C, because the compiler can't check what those do ([reference](https://github.com/tsootr/reference/blob/main/cli.md#tsootr-audit---caps)).
+
+The implementations of the system, such as `SystemFs`, can be named only in `main` and in `@integration` tests. A function that could name them would get round the capabilities that its caller provides.
 
 ## Design rationale
 

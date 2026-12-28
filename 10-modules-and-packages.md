@@ -176,7 +176,7 @@ A package without a `path` comes from the network (*planned*):
 - Two major versions of the same package may coexist (`stripe` and `stripe/v2` are different packages). Within a major version, there is exactly one copy.
 - `tsootr vendor` copies all dependencies into `vendor/` for hermetic builds.
 - There are **no build scripts** that run arbitrary code at install time. Code generation happens through `comptime` ([15](15-metaprogramming.md)), which is sandboxed and has no capabilities.
-- `tsootr audit` checks dependencies against an advisory database and lists the capabilities each one uses ([12](12-capabilities.md#capabilities-in-signatures-as-documentation)).
+- `tsootr audit --caps` lists the capabilities that a program uses, and the packages that can go round them ([12](12-capabilities.md#the-rights-of-a-program)). `tsootr audit` checks dependencies against an advisory database (*planned*).
 
 ### Workspaces
 
