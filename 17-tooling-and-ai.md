@@ -110,6 +110,7 @@ Lints are part of `tsootr check`. Lints have stable names and three levels (`all
 | `needless-catch` | warn | a `catch` after something that can't fail |
 | `large-plain` | deny | `@derive(Plain)` on types over 64 bytes |
 | `committed-only` | deny (CI) | `@only` on tests |
+| `unchecked-block` | warn | a `bench` or `fuzz` block, whose content isn't checked or run yet |
 | `dead-store` | warn | a value overwritten before it was ever read (*planned*) |
 | `panic-on-absence` | warn | `?? panic(…)` outside `main` and tests (*planned*) |
 | `unnamed-literal-arg` | warn | `f(x, true, 3)` with more than 2 parameters: use `f(x, deep: true, limit: 3)` |

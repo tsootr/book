@@ -190,7 +190,7 @@ The packages in a workspace share one lock file and one build cache.
 
 ## Editions
 
-The `edition` key pins the syntax and lints of a package. A newer compiler compiles every edition, and packages on different editions link together. `tsootr fix --edition 2028` migrates the code automatically. New names are added to the prelude only by a new edition, and because your own names hide prelude names, even that never breaks code. This lets the language evolve without splitting the ecosystem into old and new code that can't be used together.
+The `edition` key pins the syntax of a package, its prelude, and which lints are errors. A newer compiler compiles every edition, and packages on different editions link together. `tsootr fix --edition 2028` migrates the code automatically. New names are added to the prelude only by a new edition, and because your own names hide prelude names, even that never breaks code. This lets the language evolve without splitting the ecosystem into old and new code that can't be used together.
 
 ## Build model
 
