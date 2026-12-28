@@ -479,7 +479,7 @@ Both forms of output are tested, because both are part of what the tool promises
 
 ## Installing
 
-`--release` and `--target` are *planned*. For now, `tsootr build` writes `target/debug/logstat` for Linux on x86-64.
+A release build is in `target/release/logstat`. `--target` with other systems than Linux on x86-64 is *planned*.
 
 ```console
 $ tsootr build --release

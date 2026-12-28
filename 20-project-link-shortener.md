@@ -500,7 +500,7 @@ In a terminal the log lines are shown in a readable form; when the output goes t
 
 ## Building and deploying
 
-`--release` and `--target` are *planned*. For now, `tsootr build` writes `target/debug/shorty` for Linux on x86-64.
+A release build is in `target/release/shorty`. `--target` with other systems than Linux on x86-64 is *planned*.
 
 ```console
 $ tsootr build --release --target linux-x64
