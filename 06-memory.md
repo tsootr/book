@@ -255,11 +255,10 @@ Disjoint fields count as separate values, so this is allowed:
 move_between(&state.inbox, &state.outbox);     // OK: different fields
 ```
 
-Two different indices of the same list cannot be proven disjoint, so use the provided helpers:
+Two different indices of the same list cannot be proven disjoint, so there is a method for exchanging them:
 
 ```tsootr fragment
 xs.swap(i, j);
-val (left, right) = &xs.split_at_mut(mid);     // two disjoint mut projections
 ```
 
 ## Why there are no references in structs
