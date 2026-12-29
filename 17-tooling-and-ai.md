@@ -108,6 +108,7 @@ Lints are part of `tsootr check`. Lints have stable names and three levels (`all
 | `unused-label` | warn | a loop label that no `break`/`continue` uses |
 | `prefer-val` | warn | a `mut` variable never reassigned or mutated: use `val` |
 | `needless-catch` | warn | a `catch` after something that can't fail |
+| `needless-try` | warn | a `try` before something that can't fail |
 | `large-plain` | deny | `@derive(Plain)` on types over 64 bytes |
 | `committed-only` | deny (CI) | `@only` on tests |
 | `unchecked-block` | warn | a `bench` or `fuzz` block, whose content isn't checked or run yet |
