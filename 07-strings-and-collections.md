@@ -8,7 +8,7 @@ Many operations in this chapter return an `Option`: `Option<Int>` is either `som
 
 ## `Str`
 
-Full API: [std/str](https://github.com/tsootr/std-docs/blob/main/str.md).
+Full API: [std/str](https://github.com/tsootr/lang/blob/main/docs/std/str.md).
 
 `Str` is an immutable-by-default, growable, **UTF-8** string.
 
@@ -58,7 +58,7 @@ val report = b.finish();
 
 ## `List<T>`
 
-Full API: [std/list](https://github.com/tsootr/std-docs/blob/main/list.md).
+Full API: [std/list](https://github.com/tsootr/lang/blob/main/docs/std/list.md).
 
 A growable, contiguous array.
 
@@ -80,7 +80,7 @@ Ranges and slicing: `xs[1..3]` is a new `List` with copies of the items at 1 and
 
 ## `Map<K, V>`
 
-Full API: [std/map](https://github.com/tsootr/std-docs/blob/main/map.md).
+Full API: [std/map](https://github.com/tsootr/lang/blob/main/docs/std/map.md).
 
 A hash map with **insertion-order iteration**, so that output, tests and JSON stay deterministic.
 
@@ -118,7 +118,7 @@ fn main() -> () {
 
 ## `Set<T>`
 
-Full API: [std/set](https://github.com/tsootr/std-docs/blob/main/set.md).
+Full API: [std/set](https://github.com/tsootr/lang/blob/main/docs/std/set.md).
 
 ```tsootr
 # val other: Set<Str> = Set.of(["api", "rest"]);
@@ -133,13 +133,13 @@ Insertion-ordered, like `Map`. `SortedSet<T>` is also available.
 
 ## Other collections (`std/collections`)
 
-Full API: [std/collections](https://github.com/tsootr/std-docs/blob/main/collections.md).
+Full API: [std/collections](https://github.com/tsootr/lang/blob/main/docs/std/collections.md).
 
 `Deque<T>`, `PriorityQueue<T>`, `SortedMap`, `SortedSet`, `LruCache<K, V>`, `Arena<T>` + `Id<T>` ([06](06-memory.md#prefer-arenas-for-graphs)), `BitSet`, `SmallList<T, N>` (inline storage for up to N elements).
 
 ## Iteration and iterators
 
-Full API: [std/iter](https://github.com/tsootr/std-docs/blob/main/iter.md).
+Full API: [std/iter](https://github.com/tsootr/lang/blob/main/docs/std/iter.md).
 
 There are two layers:
 

@@ -2,7 +2,7 @@
 
 By now you know the language: values and borrows, errors, traits, modules, tests, capabilities and tasks. This chapter puts them together into what most Tsootr programs are: a web service. You will read a complete JSON API first, then meet each standard library module a production service uses (HTTP, JSON, SQL, caching, logging, configuration), and finish with a larger service that combines them.
 
-The standard library's goal is that a production API needs **no third-party package**. This chapter is a guided tour; every module is documented in full, type by type, in the [standard library reference](https://github.com/tsootr/std-docs/blob/main/README.md).
+The standard library's goal is that a production API needs **no third-party package**. This chapter is a guided tour; every module is documented in full, type by type, in the [standard library reference](https://github.com/tsootr/lang/blob/main/docs/std/README.md).
 
 ## A first service: a JSON API
 
@@ -125,31 +125,31 @@ What to notice, and where each part was taught:
 
 | Module | Contents |
 |---|---|
-| [`std/http`](https://github.com/tsootr/std-docs/blob/main/http.md) | HTTP/1.1, HTTP/2 (and HTTP/3 behind a feature flag) server and client, router, middleware, Server-Sent Events, WebSockets, `TestClient` |
-| [`std/json`](https://github.com/tsootr/std-docs/blob/main/json.md) | `@derive(Data)` encode/decode, streaming, JSON5, `Json` dynamic value |
-| [`std/toml`](https://github.com/tsootr/std-docs/blob/main/toml.md), [`std/yaml`](https://github.com/tsootr/std-docs/blob/main/yaml.md), [`std/xml`](https://github.com/tsootr/std-docs/blob/main/xml.md) | other data formats; TOML and YAML use the same `Data` derive |
-| [`std/sql`](https://github.com/tsootr/std-docs/blob/main/sql.md) | database-agnostic interface, connection pool, migrations. Drivers: `std/sql/postgres`, `std/sql/mysql`, `std/sql/mariadb`, `std/sql/sqlite` |
-| [`std/redis`](https://github.com/tsootr/std-docs/blob/main/redis.md) | Redis, Valkey and compatible servers: caching, shared rate limits, queues, pub/sub, locks |
-| [`std/log`](https://github.com/tsootr/std-docs/blob/main/log.md) | structured logging with pluggable sinks, formatters and processors, tracing spans, OpenTelemetry export |
-| [`std/metrics`](https://github.com/tsootr/std-docs/blob/main/metrics.md) | counters, gauges, histograms, Prometheus endpoint |
-| [`std/config`](https://github.com/tsootr/std-docs/blob/main/config.md) | typed configuration from env, files (TOML, YAML, JSON, JSON5) and flags |
-| [`std/time`](https://github.com/tsootr/std-docs/blob/main/time.md) | `Time`, `Instant`, `Duration`, time zones, formatting |
-| [`std/crypto`](https://github.com/tsootr/std-docs/blob/main/crypto.md) | hashing, HMAC, AEAD, password hashing (argon2id), JWT, random tokens |
-| [`std/tls`](https://github.com/tsootr/std-docs/blob/main/tls.md) | TLS 1.2 and 1.3 client and server, written in Tsootr |
-| [`std/io`](https://github.com/tsootr/std-docs/blob/main/io.md), [`std/fs`](https://github.com/tsootr/std-docs/blob/main/fs.md), [`std/net`](https://github.com/tsootr/std-docs/blob/main/net.md) | streams, files, sockets |
-| [`std/sync`](https://github.com/tsootr/std-docs/blob/main/sync.md) | `Mutex`, `RwLock`, `Atomic`, `Semaphore`, `Once`, `WorkQueue` |
-| [`std/image`](https://github.com/tsootr/std-docs/blob/main/image.md) | upload checks, thumbnails, rotation, metadata removal, JPEG/PNG/WebP/AVIF |
-| [`std/compress`](https://github.com/tsootr/std-docs/blob/main/compress.md), [`std/archive`](https://github.com/tsootr/std-docs/blob/main/archive.md) | gzip, zstd, brotli; tar and zip archives with safe extraction |
-| [`std/wire`](https://github.com/tsootr/std-docs/blob/main/wire.md) | binary messages between services and in logs, Protocol Buffers |
-| [`std/encoding`](https://github.com/tsootr/std-docs/blob/main/encoding.md) | base64, hex, URL, CSV |
-| [`std/math`](https://github.com/tsootr/std-docs/blob/main/math.md) | `Decimal` for money (exact, with rounding modes), `BigInt`, number functions, statistics |
-| [`std/gpu`](https://github.com/tsootr/std-docs/blob/main/gpu.md), [`std/gpu/ops`](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md) | GPU kernels on every vendor and the operations of LLM inference ([19](19-gpu-programming.md)) |
-| [`std/simd`](https://github.com/tsootr/std-docs/blob/main/simd.md) | vector instructions for libraries that process bytes and numbers in bulk ([18](18-writing-libraries.md)) |
-| [`std/testing`](https://github.com/tsootr/std-docs/blob/main/testing.md) | fakes, throwaway databases (`testing.postgres()`, `testing.mysql()`, …), snapshot helpers |
+| [`std/http`](https://github.com/tsootr/lang/blob/main/docs/std/http.md) | HTTP/1.1, HTTP/2 (and HTTP/3 behind a feature flag) server and client, router, middleware, Server-Sent Events, WebSockets, `TestClient` |
+| [`std/json`](https://github.com/tsootr/lang/blob/main/docs/std/json.md) | `@derive(Data)` encode/decode, streaming, JSON5, `Json` dynamic value |
+| [`std/toml`](https://github.com/tsootr/lang/blob/main/docs/std/toml.md), [`std/yaml`](https://github.com/tsootr/lang/blob/main/docs/std/yaml.md), [`std/xml`](https://github.com/tsootr/lang/blob/main/docs/std/xml.md) | other data formats; TOML and YAML use the same `Data` derive |
+| [`std/sql`](https://github.com/tsootr/lang/blob/main/docs/std/sql.md) | database-agnostic interface, connection pool, migrations. Drivers: `std/sql/postgres`, `std/sql/mysql`, `std/sql/mariadb`, `std/sql/sqlite` |
+| [`std/redis`](https://github.com/tsootr/lang/blob/main/docs/std/redis.md) | Redis, Valkey and compatible servers: caching, shared rate limits, queues, pub/sub, locks |
+| [`std/log`](https://github.com/tsootr/lang/blob/main/docs/std/log.md) | structured logging with pluggable sinks, formatters and processors, tracing spans, OpenTelemetry export |
+| [`std/metrics`](https://github.com/tsootr/lang/blob/main/docs/std/metrics.md) | counters, gauges, histograms, Prometheus endpoint |
+| [`std/config`](https://github.com/tsootr/lang/blob/main/docs/std/config.md) | typed configuration from env, files (TOML, YAML, JSON, JSON5) and flags |
+| [`std/time`](https://github.com/tsootr/lang/blob/main/docs/std/time.md) | `Time`, `Instant`, `Duration`, time zones, formatting |
+| [`std/crypto`](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md) | hashing, HMAC, AEAD, password hashing (argon2id), JWT, random tokens |
+| [`std/tls`](https://github.com/tsootr/lang/blob/main/docs/std/tls.md) | TLS 1.2 and 1.3 client and server, written in Tsootr |
+| [`std/io`](https://github.com/tsootr/lang/blob/main/docs/std/io.md), [`std/fs`](https://github.com/tsootr/lang/blob/main/docs/std/fs.md), [`std/net`](https://github.com/tsootr/lang/blob/main/docs/std/net.md) | streams, files, sockets |
+| [`std/sync`](https://github.com/tsootr/lang/blob/main/docs/std/sync.md) | `Mutex`, `RwLock`, `Atomic`, `Semaphore`, `Once`, `WorkQueue` |
+| [`std/image`](https://github.com/tsootr/lang/blob/main/docs/std/image.md) | upload checks, thumbnails, rotation, metadata removal, JPEG/PNG/WebP/AVIF |
+| [`std/compress`](https://github.com/tsootr/lang/blob/main/docs/std/compress.md), [`std/archive`](https://github.com/tsootr/lang/blob/main/docs/std/archive.md) | gzip, zstd, brotli; tar and zip archives with safe extraction |
+| [`std/wire`](https://github.com/tsootr/lang/blob/main/docs/std/wire.md) | binary messages between services and in logs, Protocol Buffers |
+| [`std/encoding`](https://github.com/tsootr/lang/blob/main/docs/std/encoding.md) | base64, hex, URL, CSV |
+| [`std/math`](https://github.com/tsootr/lang/blob/main/docs/std/math.md) | `Decimal` for money (exact, with rounding modes), `BigInt`, number functions, statistics |
+| [`std/gpu`](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md), [`std/gpu/ops`](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md) | GPU kernels on every vendor and the operations of LLM inference ([19](19-gpu-programming.md)) |
+| [`std/simd`](https://github.com/tsootr/lang/blob/main/docs/std/simd.md) | vector instructions for libraries that process bytes and numbers in bulk ([18](18-writing-libraries.md)) |
+| [`std/testing`](https://github.com/tsootr/lang/blob/main/docs/std/testing.md) | fakes, throwaway databases (`testing.postgres()`, `testing.mysql()`, …), snapshot helpers |
 
 ## HTTP server
 
-Full API: [std/http](https://github.com/tsootr/std-docs/blob/main/http.md).
+Full API: [std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md).
 
 ```tsootr fragment
 import std/http.{Server, Router, Request, Response, Status};
@@ -228,7 +228,7 @@ A query string that fails to parse or validate automatically produces a `400` pr
 
 ## HTTP client
 
-Full API: [std/http](https://github.com/tsootr/std-docs/blob/main/http.md#http-client).
+Full API: [std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#http-client).
 
 ```tsootr no_run
 # import std/http;
@@ -248,7 +248,7 @@ Connection pooling, HTTP/2, retries with backoff (`.retry(3)`) and redirect poli
 
 ## JSON
 
-Full API: [std/json](https://github.com/tsootr/std-docs/blob/main/json.md).
+Full API: [std/json](https://github.com/tsootr/lang/blob/main/docs/std/json.md).
 
 ```tsootr
 # import std/json;
@@ -281,11 +281,11 @@ Indexing a dynamic `Json` value never panics: a missing key or index yields `Jso
 
 Encoding and decoding code is generated at compile time: no reflection at runtime and no intermediate allocations. Enums whose variants carry no data encode as the variant name (`"Pro"`). Other enums encode as tagged objects by default (`{"type": "Card", "last4": "4242"}`), configurable with `@data(tag: "kind")` or `@data(untagged)`.
 
-`@derive(Data)` is not specific to JSON: the same type reads and writes [TOML](https://github.com/tsootr/std-docs/blob/main/toml.md) and [YAML](https://github.com/tsootr/std-docs/blob/main/yaml.md) with `toml.decode` and `yaml.decode`, and `json.decode(text, dialect: .Json5)` reads hand-written JSON5 ([std/json](https://github.com/tsootr/std-docs/blob/main/json.md#json5)).
+`@derive(Data)` is not specific to JSON: the same type reads and writes [TOML](https://github.com/tsootr/lang/blob/main/docs/std/toml.md) and [YAML](https://github.com/tsootr/lang/blob/main/docs/std/yaml.md) with `toml.decode` and `yaml.decode`, and `json.decode(text, dialect: .Json5)` reads hand-written JSON5 ([std/json](https://github.com/tsootr/lang/blob/main/docs/std/json.md#json5)).
 
 ## HTML pages
 
-Full API: [std/html](https://github.com/tsootr/std-docs/blob/main/html.md). Complete example: [page.tsr](https://github.com/tsootr/examples/blob/main/templates/page.tsr).
+Full API: [std/html](https://github.com/tsootr/lang/blob/main/docs/std/html.md). Complete example: [page.tsr](https://github.com/tsootr/examples/blob/main/templates/page.tsr).
 
 Pages are written as `html"…"` template literals. A template is an ordinary expression of type `Html`, a page is a function, and a component is a function called with tag syntax:
 
@@ -319,11 +319,11 @@ fn show_order(req: Request) -> Response fails ApiError with Orders {
 - **Components are functions.** `<.help_box topic="orders" />` calls `fn help_box(topic: Str) -> Html`. The content between tags is the `children` parameter, and `<:name>…</:name>` passes a named slot. Layouts are components too.
 - **Pure.** Building `Html` needs no capability, so templates can't do I/O and are tested by calling them: `page.select("tr")` queries the result with CSS selectors, and `expect_snapshot(page)` compares it with a stored copy.
 
-`xml"…"` works the same way for XML documents such as feeds and sitemaps ([std/xml](https://github.com/tsootr/std-docs/blob/main/xml.md)). For plain text, such as emails, a `"""…"""` string is enough.
+`xml"…"` works the same way for XML documents such as feeds and sitemaps ([std/xml](https://github.com/tsootr/lang/blob/main/docs/std/xml.md)). For plain text, such as emails, a `"""…"""` string is enough.
 
 ## Real-time: Server-Sent Events and WebSockets
 
-Full API: [std/http](https://github.com/tsootr/std-docs/blob/main/http.md#server-sent-events). Complete example: [chat.tsr](https://github.com/tsootr/examples/blob/main/realtime/chat.tsr).
+Full API: [std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#server-sent-events). Complete example: [chat.tsr](https://github.com/tsootr/examples/blob/main/realtime/chat.tsr).
 
 Both are part of `std/http`: they start as ordinary requests, go through the same router and middleware, and run in the request's task. A long-lived connection is simply a handler that keeps running. When the client disconnects, its task is cancelled; on shutdown, connections are closed cleanly.
 
@@ -365,7 +365,7 @@ Prefer Server-Sent Events when data only flows to the client: they are simpler o
 
 ## SQL
 
-Full API: [std/sql](https://github.com/tsootr/std-docs/blob/main/sql.md).
+Full API: [std/sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md).
 
 ```tsootr no_run
 # import std/sql;
@@ -390,7 +390,7 @@ The same template-literal mechanism protects other injection-prone formats: `htm
 
 ## Caching with Redis
 
-Full API: [std/redis](https://github.com/tsootr/std-docs/blob/main/redis.md). Complete example: [cache.tsr](https://github.com/tsootr/examples/blob/main/redis/cache.tsr).
+Full API: [std/redis](https://github.com/tsootr/lang/blob/main/docs/std/redis.md). Complete example: [cache.tsr](https://github.com/tsootr/examples/blob/main/redis/cache.tsr).
 
 `std/redis` works with Redis and every server that speaks its protocol, including Valkey and the managed cloud services. The most common use, caching a database read, is one call:
 
@@ -410,7 +410,7 @@ fn show_product(req: Request, r: Redis, db: Db) -> Response fails ApiError {
 
 ## Logging and tracing
 
-Full API: [std/log](https://github.com/tsootr/std-docs/blob/main/log.md).
+Full API: [std/log](https://github.com/tsootr/lang/blob/main/docs/std/log.md).
 
 ```tsootr fragment
 log.info("order placed", ["order_id": order.id, "total": order.total]);
@@ -436,7 +436,7 @@ The request-id middleware adds `request_id` to every log line in the request sco
 
 ## Configuration
 
-Full API: [std/config](https://github.com/tsootr/std-docs/blob/main/config.md).
+Full API: [std/config](https://github.com/tsootr/lang/blob/main/docs/std/config.md).
 
 ```tsootr fragment
 @derive(Config)

@@ -21,11 +21,11 @@ Binary formats and algorithms need exact control over numbers:
 - **Bits.** The operators `&`, `|`, `^`, `~`, `<<` and `>>` ([operators](https://github.com/tsootr/lang/blob/main/docs/reference/operators.md#logic-and-bits)), and the methods `rotate_left`, `rotate_right`, `count_ones`, `leading_zeros`, `trailing_zeros`, `swap_bytes`. They compile to single processor instructions.
 - **Byte order.** `to_le_bytes`, `from_be_bytes`… convert between a number and its bytes, lowest byte first (little-endian) or highest byte first (big-endian).
 
-The complete tables are in [std/math](https://github.com/tsootr/std-docs/blob/main/math.md#integers).
+The complete tables are in [std/math](https://github.com/tsootr/lang/blob/main/docs/std/math.md#integers).
 
 ## Reading and writing binary data
 
-`Bytes` is the type of every file and network buffer ([str](https://github.com/tsootr/std-docs/blob/main/str.md#bytes-and-bytesbuilder)). Slicing it shares the buffer without copying, and it has methods to read numbers at a position:
+`Bytes` is the type of every file and network buffer ([str](https://github.com/tsootr/lang/blob/main/docs/std/str.md#bytes-and-bytesbuilder)). Slicing it shares the buffer without copying, and it has methods to read numbers at a position:
 
 ```tsootr
 /// The header of a PNG image chunk: 4 bytes of length (big-endian), 4 bytes of type.
@@ -42,7 +42,7 @@ fn chunk_header(b: Bytes, at: Int) -> (Int, Bytes) fails FormatError {
 | append a number | `builder.put_u32_le(x)`, `put_u64_be(x)`… on `BytesBuilder` |
 | a fixed number of bytes as a value | `val nonce: [Byte; 12] = b.array(at);` |
 | process fixed-size blocks | `b.chunks_exact(64)`, then `remainder()` for the rest |
-| stream from a file or socket | `Reader`/`Writer` ([io](https://github.com/tsootr/std-docs/blob/main/io.md)) |
+| stream from a file or socket | `Reader`/`Writer` ([io](https://github.com/tsootr/lang/blob/main/docs/std/io.md)) |
 
 ## Tables built at compile time
 
@@ -69,7 +69,7 @@ Every index is checked: `xs[i]` panics when `i` is out of range, instead of read
 
 ## Vector instructions (SIMD)
 
-A processor can add, compare or shuffle several numbers with one instruction: 32 bytes compared at once, 8 floats added at once. `std/simd` gives a portable vector type, `Simd<T, N>`, that compiles to those instructions on every target and to plain loops where they don't exist. `@multiversion` compiles a function for several processor generations and picks the best one at startup. See [std/simd](https://github.com/tsootr/std-docs/blob/main/simd.md).
+A processor can add, compare or shuffle several numbers with one instruction: 32 bytes compared at once, 8 floats added at once. `std/simd` gives a portable vector type, `Simd<T, N>`, that compiles to those instructions on every target and to plain loops where they don't exist. `@multiversion` compiles a function for several processor generations and picks the best one at startup. See [std/simd](https://github.com/tsootr/lang/blob/main/docs/std/simd.md).
 
 ```tsootr fragment
 val newline = U8x32.splat(b'\n');
@@ -82,7 +82,7 @@ Work that is massively parallel (matrix products, image filters, model inference
 
 ## Constant-time code
 
-Code that handles secrets must not take more or less time depending on the secret, or an attacker who measures response times can recover it. Ordinary comparisons stop at the first difference and ordinary branches take different paths. `std/crypto/ct` provides comparisons and selections that the compiler guarantees to compile without branches or secret-dependent memory accesses, and the `@secret` attribute with the `secret-branch` lint catches a secret used in an `if` by accident. See [crypto](https://github.com/tsootr/std-docs/blob/main/crypto.md#constant-time-operations).
+Code that handles secrets must not take more or less time depending on the secret, or an attacker who measures response times can recover it. Ordinary comparisons stop at the first difference and ordinary branches take different paths. `std/crypto/ct` provides comparisons and selections that the compiler guarantees to compile without branches or secret-dependent memory accesses, and the `@secret` attribute with the `secret-branch` lint catches a secret used in an `if` by accident. See [crypto](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md#constant-time-operations).
 
 ## CPU-heavy work
 
@@ -108,7 +108,7 @@ A library is a package: a directory with a `tsootr.toml`, a version and a licens
 
 ## When C is still needed
 
-Only when the code doesn't exist as source: a closed, binary-only SDK from a hardware or payment vendor. For that case, a package can declare `[interop] c = true` and bind C functions with `@extern` ([calling C](https://github.com/tsootr/lang/blob/main/docs/reference/calling-c.md)), with the types of [std/interop](https://github.com/tsootr/std-docs/blob/main/interop.md) for text and objects of C. The rules confine C to that one package: application code can't use `@extern`, `tsootr audit` lists every interop package, and the declarations take only simple values. The example [gzip](https://github.com/tsootr/examples/tree/main/projects/gzip) is a small package of this kind. Everything that can be written in Tsootr should be, for the safety reasons above.
+Only when the code doesn't exist as source: a closed, binary-only SDK from a hardware or payment vendor. For that case, a package can declare `[interop] c = true` and bind C functions with `@extern` ([calling C](https://github.com/tsootr/lang/blob/main/docs/reference/calling-c.md)), with the types of [std/interop](https://github.com/tsootr/lang/blob/main/docs/std/interop.md) for text and objects of C. The rules confine C to that one package: application code can't use `@extern`, `tsootr audit` lists every interop package, and the declarations take only simple values. The example [gzip](https://github.com/tsootr/examples/tree/main/projects/gzip) is a small package of this kind. Everything that can be written in Tsootr should be, for the safety reasons above.
 
 The standard library itself has no interop package. The parts that must talk to the kernel and to GPU drivers (the runtime, sockets and files, loading a GPU driver) are written in the **system layer**, a restricted form of Tsootr that only `std/` may use today, with addresses and calls into the operating system's libraries ([system layer](https://github.com/tsootr/lang/blob/main/docs/reference/system-layer.md)). Everything else in the standard library, including every codec, all cryptography, SIMD code and the GPU operations, is ordinary Tsootr with every check of the language.
 

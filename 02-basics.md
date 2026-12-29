@@ -187,7 +187,7 @@ val words = [];            // error[E0218]: nothing says what the type of `words
 
 `Int` and `Float` are the defaults. An integer literal can take any integer type and a float literal any float type from context (`b: UInt8 = 200`). Literals are range-checked at compile time.
 
-The same rule applies to the exact number types of [std/math](https://github.com/tsootr/std-docs/blob/main/math.md): a float or integer literal can take the type `Decimal` (`val price: Decimal = 19.99;` stores exactly 19.99, never a binary approximation), and an integer literal of any size can take the type `BigInt`.
+The same rule applies to the exact number types of [std/math](https://github.com/tsootr/lang/blob/main/docs/std/math.md): a float or integer literal can take the type `Decimal` (`val price: Decimal = 19.99;` stores exactly 19.99, never a binary approximation), and an integer literal of any size can take the type `BigInt`.
 
 Any type can accept literals, by implementing `From` ([09](09-traits-and-generics.md)) for them. `Path`, the type of file paths, implements `From<Str>`, so `fs.read_to_str("notes.txt")` works although the function takes a `Path`. Only a literal converts this way. A variable is converted by a visible call:
 
@@ -211,7 +211,7 @@ println(is_warm(Celsius.from(measured)));
 - Integer overflow **panics** in all build modes. Silent wraparound is a security bug in services.
 - `+%`, `-%`, `*%` wrap explicitly. `a.checked_add(b)` returns `Option<Int>`. `a.saturating_add(b)` clamps.
 - Integer division by zero panics. `/` on integers truncates toward zero, and `%` is the remainder (its sign follows the dividend).
-- The methods of the number types (`checked_add`, `div_euclid`, `sqrt`, `round`, bit methods…) are listed in [std/math](https://github.com/tsootr/std-docs/blob/main/math.md).
+- The methods of the number types (`checked_add`, `div_euclid`, `sqrt`, `round`, bit methods…) are listed in [std/math](https://github.com/tsootr/lang/blob/main/docs/std/math.md).
 - There are no implicit numeric conversions. `Int(x)` checks the range and panics if the value doesn't fit. `Int.try_from(x)` returns `Option<Int>`. `x.truncate<Int32>()` truncates on purpose.
 
 ### Duration literals
@@ -225,7 +225,7 @@ sleep(100ms);
 if elapsed > 1m { log.warn("slow") }
 ```
 
-The units are `ns`, `us`, `ms`, `s`, `m`, `h` and `d`. A `d` is exactly 24 hours: useful for lifetimes such as `ttl: 30d`. A day on the calendar is a different thing ([std/time](https://github.com/tsootr/std-docs/blob/main/time.md)).
+The units are `ns`, `us`, `ms`, `s`, `m`, `h` and `d`. A `d` is exactly 24 hours: useful for lifetimes such as `ttl: 30d`. A day on the calendar is a different thing ([std/time](https://github.com/tsootr/lang/blob/main/docs/std/time.md)).
 
 `Int` and `Duration` don't mix: `2 * 1s` is fine (it scales), while `2 + 1s` is a type error.
 
@@ -268,7 +268,7 @@ println(r"""{"user": "ada"}""");             // raw: written as it is
 // {"user": "ada"}
 ```
 
-Interpolated values must implement `Show`. Format specifiers come after `:`: `"{price:.2}"`, `"{n:>8}"`, `"{bytes:x}"`, `"{value:?}"` (debug form). The compiler checks that the specifier fits the type: `:.2` on an `Int` is an error. The full list is in [str](https://github.com/tsootr/std-docs/blob/main/str.md#interpolation-and-formatting).
+Interpolated values must implement `Show`. Format specifiers come after `:`: `"{price:.2}"`, `"{n:>8}"`, `"{bytes:x}"`, `"{value:?}"` (debug form). The compiler checks that the specifier fits the type: `:.2` on an `Int` is an error. The full list is in [str](https://github.com/tsootr/lang/blob/main/docs/std/str.md#interpolation-and-formatting).
 
 > Interpolating into SQL/HTML/shell strings is caught by the type system: `sql.query` takes a `SqlTemplate`, not a `Str`, and the interpolation becomes a bound parameter. `html"…"` escapes each value for its position in the page. See [14](14-building-a-web-service.md#sql) and [15](15-metaprogramming.md#template-literals).
 
@@ -302,7 +302,7 @@ fn main() -> () fails Error { ... }           // an error prints and exits 1
 fn main(args: List<Str>) -> () fails Error;    // command-line arguments (also `env.args()`)
 ```
 
-For subcommands, options and generated help, parse the arguments with [std/cli](https://github.com/tsootr/std-docs/blob/main/cli.md).
+For subcommands, options and generated help, parse the arguments with [std/cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md).
 
 `fails Error` means that `main` may stop with an error instead of finishing normally; the error is printed ([08](08-errors.md)). `main` implicitly holds every standard capability (`Clock`, `Net`, `Fs`, `Env`, `Rand`, `Log`, `Stdio`). See [12 — Effects & capabilities](12-capabilities.md).
 

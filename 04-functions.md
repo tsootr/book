@@ -129,7 +129,7 @@ fn checksum(packet: Bytes, n: Int) -> () {
 
 - The compiler builds one copy of the function for each distinct value used, like a generic function for each type ([09](09-traits-and-generics.md#monomorphisation)).
 - A `comptime` parameter has the type `Int`, `Bool`, a data-free enum, or a fixed-size array of those (`[Int; 4]`). It uses the default convention: `comptime` can't be combined with `mut` or `own`.
-- GPU kernels use them for tile and group sizes ([19](19-gpu-programming.md#kernels)), and `std/simd` for shuffle patterns ([simd](https://github.com/tsootr/std-docs/blob/main/simd.md#reductions-and-rearranging)).
+- GPU kernels use them for tile and group sizes ([19](19-gpu-programming.md#kernels)), and `std/simd` for shuffle patterns ([simd](https://github.com/tsootr/lang/blob/main/docs/std/simd.md#reductions-and-rearranging)).
 - A requirement on the value is checked during compilation with `comptime assert(SIZE > 0, "SIZE must be positive")` at the start of the body: a call with a wrong value is a compile error at the call.
 
 ## Generic functions

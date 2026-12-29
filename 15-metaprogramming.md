@@ -115,9 +115,9 @@ Attributes read by the compiler itself:
 | `@inline`, `@inline(never)`, `@cold` | optimisation hints |
 | `@kernel` | a thread kernel: the function runs on the GPU once per thread; it must follow the kernel rules ([19](19-gpu-programming.md#kernels)) |
 | `@tile_kernel` | a tile kernel: the function runs once per program on whole tiles; runs on GPUs and NPUs ([19](19-gpu-programming.md#tile-kernels)) |
-| `@tune(name: [values…], …)` | on a kernel with `comptime` parameters: measures each combination on first use per device and keeps the fastest ([gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#speed)) |
-| `@multiversion(levels: [...])` | compiles a function once per processor level and picks the fastest one the machine supports when the program starts ([simd](https://github.com/tsootr/std-docs/blob/main/simd.md#processor-levels-and-multiversion)) |
-| `@secret` | on a type: its values must not decide a branch or an index; checked by the `secret-branch` lint ([crypto](https://github.com/tsootr/std-docs/blob/main/crypto.md#constant-time-operations)) |
+| `@tune(name: [values…], …)` | on a kernel with `comptime` parameters: measures each combination on first use per device and keeps the fastest ([gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#speed)) |
+| `@multiversion(levels: [...])` | compiles a function once per processor level and picks the fastest one the machine supports when the program starts ([simd](https://github.com/tsootr/lang/blob/main/docs/std/simd.md#processor-levels-and-multiversion)) |
+| `@secret` | on a type: its values must not decide a branch or an index; checked by the `secret-branch` lint ([crypto](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md#constant-time-operations)) |
 | `@open` | on a `pub` struct: every field has the struct's visibility ([05](05-structs-and-enums.md#field-visibility)) |
 | `@deprecated("use X")` | warns where it is used |
 | `@must_use` | ignoring the return value is an error |
@@ -254,17 +254,17 @@ pub trait TemplateFormat {
 - `parse` runs inside the compiler. It receives the literal text without its values, and a `Slot` for each value: its place in the text, its static type and its format specifier. It checks the text (well-formed SQL placeholders, balanced HTML tags) and decides how every slot is handled: escaped, bound as a parameter, rejected. An error it returns is a compile error pointing into the literal.
 - `build` runs at run time with the values, following the plan. It does no parsing.
 - A value whose type is `Value`, or converts to it with `From`, is passed as it is. Any other value is passed as text if `Value` implements `From<Str>`, and is a compile error if not.
-- The tag is resolved like any name: `html` is in scope through `import std/html`. A library can define its own formats, such as `css"…"` or `graphql"…"`, by implementing the trait. [std/template](https://github.com/tsootr/std-docs/blob/main/template.md) shows how.
+- The tag is resolved like any name: `html` is in scope through `import std/html`. A library can define its own formats, such as `css"…"` or `graphql"…"`, by implementing the trait. [std/template](https://github.com/tsootr/lang/blob/main/docs/std/template.md) shows how.
 
 | Format | Module | Output | Slots become |
 |---|---|---|---|
-| `sql"…"` | [std/sql](https://github.com/tsootr/std-docs/blob/main/sql.md) | `SqlTemplate` | bound parameters |
-| `html"…"` | [std/html](https://github.com/tsootr/std-docs/blob/main/html.md) | `Html` | values escaped for their position, or component calls |
-| `xml"…"` | [std/xml](https://github.com/tsootr/std-docs/blob/main/xml.md) | `XmlDoc` | values escaped for their position |
-| `url"…"` | [std/encoding](https://github.com/tsootr/std-docs/blob/main/encoding.md#url) | `Url` | percent-encoded parts |
-| `term"…"` | [std/term](https://github.com/tsootr/std-docs/blob/main/term.md#styles-styled-and-term) | `Styled` | styled values keep their style; other values become plain text, with control characters made visible |
-| `re"…"` | [std/regex](https://github.com/tsootr/std-docs/blob/main/regex.md#the-re-literal) | `Regex` | none: the pattern is checked and compiled at compile time |
-| `shell"…"` | [std/os](https://github.com/tsootr/std-docs/blob/main/os.md#other-programs-command-capability-programs) | `Command` arguments | separate arguments, never parsed by a shell |
+| `sql"…"` | [std/sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md) | `SqlTemplate` | bound parameters |
+| `html"…"` | [std/html](https://github.com/tsootr/lang/blob/main/docs/std/html.md) | `Html` | values escaped for their position, or component calls |
+| `xml"…"` | [std/xml](https://github.com/tsootr/lang/blob/main/docs/std/xml.md) | `XmlDoc` | values escaped for their position |
+| `url"…"` | [std/encoding](https://github.com/tsootr/lang/blob/main/docs/std/encoding.md#url) | `Url` | percent-encoded parts |
+| `term"…"` | [std/term](https://github.com/tsootr/lang/blob/main/docs/std/term.md#styles-styled-and-term) | `Styled` | styled values keep their style; other values become plain text, with control characters made visible |
+| `re"…"` | [std/regex](https://github.com/tsootr/lang/blob/main/docs/std/regex.md#the-re-literal) | `Regex` | none: the pattern is checked and compiled at compile time |
+| `shell"…"` | [std/os](https://github.com/tsootr/lang/blob/main/docs/std/os.md#other-programs-command-capability-programs) | `Command` arguments | separate arguments, never parsed by a shell |
 
 ## Design rationale
 

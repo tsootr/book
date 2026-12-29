@@ -53,7 +53,7 @@ Complete programs, built step by step. Each one is in [examples/projects](https:
 ## Elsewhere
 
 - [Language reference](https://github.com/tsootr/lang/blob/main/docs/reference/README.md): the exact rules, grammar, keywords, runtime and tools.
-- [Standard library](https://github.com/tsootr/std-docs/blob/main/README.md): every module, type and function.
+- [Standard library](https://github.com/tsootr/lang/blob/main/docs/std/README.md): every module, type and function.
 - [Examples](https://github.com/tsootr/examples/blob/main/README.md): complete programs, one file each.
 
 ## Tests

@@ -387,7 +387,7 @@ You cannot mutate through `Rc`/`Arc`. That would let two owners observe each oth
 
 The closure-based API means a lock guard can never escape its critical section, so unlocking cannot be forgotten.
 
-`rc.make_mut(fn(mut v) => …)` (on `Rc` and `Arc`) gives copy-on-write access: the closure modifies the value in place when this is the only handle, and works on a fresh copy otherwise ([std/sync](https://github.com/tsootr/std-docs/blob/main/sync.md#rct-and-arct)).
+`rc.make_mut(fn(mut v) => …)` (on `Rc` and `Arc`) gives copy-on-write access: the closure modifies the value in place when this is the only handle, and works on a fresh copy otherwise ([std/sync](https://github.com/tsootr/lang/blob/main/docs/std/sync.md#rct-and-arct)).
 
 ### `Weak<T>`
 

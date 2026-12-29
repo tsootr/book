@@ -2,7 +2,7 @@
 
 A language model is a program that, given some text, gives a score to every possible next piece of text. Generating an answer means repeating that step: choose a piece, add it to the text, ask again. This chapter builds **tinygen**, a web service that runs such a model on a GPU and streams the text to the client as it is generated.
 
-Running the model is the smaller part of the work; the [standard library's inference operations](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md) do the arithmetic. The rest is the subject of this chapter. One GPU serves many clients at once, so their requests must be grouped. GPU memory is limited and must be shared fairly. A client that disconnects must stop costing GPU time. And all of it must be testable on a laptop without a GPU. By the end you will know how to put GPU work behind an HTTP API, and how to structure a service around one scarce resource.
+Running the model is the smaller part of the work; the [standard library's inference operations](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md) do the arithmetic. The rest is the subject of this chapter. One GPU serves many clients at once, so their requests must be grouped. GPU memory is limited and must be shared fairly. A client that disconnects must stop costing GPU time. And all of it must be testable on a laptop without a GPU. By the end you will know how to put GPU work behind an HTTP API, and how to structure a service around one scarce resource.
 
 <!-- project: examples/projects/tinygen -->
 
@@ -38,16 +38,16 @@ event: done
 data: {"reason":"length","prompt_tokens":3,"generated_tokens":4}
 ```
 
-Server-Sent Events keep the response open and send each piece of text as soon as it exists ([http](https://github.com/tsootr/std-docs/blob/main/http.md#server-sent-events)), so the client sees the answer appear word by word instead of waiting for all of it.
+Server-Sent Events keep the response open and send each piece of text as soon as it exists ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#server-sent-events)), so the client sees the answer appear word by word instead of waiting for all of it.
 
 ## How generation works
 
 Four ideas are enough for this chapter:
 
-- **Tokens.** The model reads and writes numbers called *tokens*, each standing for a piece of text. tinygen uses the simplest choice: each byte of the text is a token (0 to 255), and token 256, `END`, means "the text is finished". Real models use a *tokenizer* that maps whole words and parts of words to tokens, which makes texts several times shorter; tokenizers change with each model family and come from packages ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#what-is-not-here)).
+- **Tokens.** The model reads and writes numbers called *tokens*, each standing for a piece of text. tinygen uses the simplest choice: each byte of the text is a token (0 to 255), and token 256, `END`, means "the text is finished". Real models use a *tokenizer* that maps whole words and parts of words to tokens, which makes texts several times shorter; tokenizers change with each model family and come from packages ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#what-is-not-here)).
 - **One step gives scores for the next token.** The model turns the tokens so far into a list of 257 scores, one per possible next token. Choosing among them is *sampling* (below).
 - **The prompt is read once, then one token per step.** Reading the prompt processes all its tokens in one pass. After that, each step processes only the newest token.
-- **The KV cache remembers the past.** For each token it has processed, the model keeps two vectors per layer, the *keys* and *values*, in GPU memory. A step reads them instead of recomputing them ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#attention)). This memory grows with every token of every conversation, and it is what limits how many requests can run at once.
+- **The KV cache remembers the past.** For each token it has processed, the model keeps two vectors per layer, the *keys* and *values*, in GPU memory. A step reads them instead of recomputing them ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#attention)). This memory grows with every token of every conversation, and it is what limits how many requests can run at once.
 
 ## The project
 
@@ -109,7 +109,7 @@ pub struct Model {
 }
 ```
 
-A `QTensor` holds compressed weights: blocks of small integers with a scale each, a quarter or half the size of 16-bit numbers ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#compressed-weights-qtensor)). Generating a token reads every weight once, so smaller weights mean faster generation.
+A `QTensor` holds compressed weights: blocks of small integers with a scale each, a quarter or half the size of 16-bit numbers ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#compressed-weights-qtensor)). Generating a token reads every weight once, so smaller weights mean faster generation.
 
 ### Loading weights
 
@@ -139,8 +139,8 @@ impl Weights {
     }
 ```
 
-- **Shapes are checked when the model is loaded.** A wrong shape inside a GPU operation is a bug and panics ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#operations)). A model file comes from outside the program, so its shapes are checked against the configuration first, and a bad file gives an error that names the tensor.
-- **`upload_file` reads the file straight into GPU memory, in pieces.** A model of several gigabytes never has to fit in the CPU's memory ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#buffers)).
+- **Shapes are checked when the model is loaded.** A wrong shape inside a GPU operation is a bug and panics ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#operations)). A model file comes from outside the program, so its shapes are checked against the configuration first, and a bad file gives an error that names the tensor.
+- **`upload_file` reads the file straight into GPU memory, in pieces.** A model of several gigabytes never has to fit in the CPU's memory ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#buffers)).
 - **`freeze` makes the weights read-only**, so they can be shared without copying.
 
 ## One step of the model
@@ -189,7 +189,7 @@ You don't need to follow the mathematics to follow the program. Each layer has t
 - **Attention** (`wq` to `wo`) lets each token take information from the tokens before it. `ops.rope` marks each vector with the token's position, and `ops.attention` stores the new keys and values in the cache and reads the old ones.
 - **The feed-forward part** (`w_gate` to `w_down`) transforms each token's vector on its own.
 
-Each operation is queued on the GPU and returns at once ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#queues-and-launches)). `forward` doesn't wait for anything: the CPU queues the whole step, and the GPU works through it while the CPU moves on.
+Each operation is queued on the GPU and returns at once ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#queues-and-launches)). `forward` doesn't wait for anything: the CPU queues the whole step, and the GPU works through it while the CPU moves on.
 
 ## A model you can check
 
@@ -233,7 +233,7 @@ test "the counting model counts, through the KV cache" {
 }
 ```
 
-`CpuGpu` runs the operations on the CPU and checks every memory access ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#testing)), so these tests run on any machine. `tsootr test --gpu=all` runs them again on each GPU of the machine.
+`CpuGpu` runs the operations on the CPU and checks every memory access ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#testing)), so these tests run on any machine. `tsootr test --gpu=all` runs them again on each GPU of the machine.
 
 ## One task owns the GPU
 
@@ -345,9 +345,9 @@ fn choose(q: Queue, logits: Tensor<Float32>, sampling: List<Sampling>) -> List<I
 ```
 
 - **Temperature 0** always takes the token with the highest score (`argmax`): the same prompt gives the same text.
-- **A higher temperature** turns the scores into probabilities and draws a token at random: text varies between runs, and reads less mechanically. `top_p` leaves out the unlikely tokens before drawing ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#choosing-the-next-token)).
+- **A higher temperature** turns the scores into probabilities and draws a token at random: text varies between runs, and reads less mechanically. `top_p` leaves out the unlikely tokens before drawing ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#choosing-the-next-token)).
 - **The seed comes from the request handler**, which draws it with `Rand`, and changes at each token. A job's text depends only on its prompt, settings and seed, which makes a reported answer reproducible.
-- **`download` is where the CPU waits.** Everything before it was only queued. Waiting suspends the generator task, not a thread, so the server keeps handling requests meanwhile ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#queues-and-launches)).
+- **`download` is where the CPU waits.** Everything before it was only queued. Waiting suspends the generator task, not a thread, so the server keeps handling requests meanwhile ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#queues-and-launches)).
 
 ### From bytes to text
 
@@ -406,9 +406,9 @@ fn generate(req: Request, jobs: Sender<Job>, limits: Limits) -> Response fails A
 
 Three decisions in this handler protect the service when it is busy:
 
-- **A full queue is answered with `503` at once.** The jobs channel is bounded ([task](https://github.com/tsootr/std-docs/blob/main/task.md#channels)). When it is full, the GPU already has more work than it can start soon, and making more clients wait only makes every answer later. `try_send` doesn't wait, and the client can retry, or a load balancer can send the request to another instance.
+- **A full queue is answered with `503` at once.** The jobs channel is bounded ([task](https://github.com/tsootr/lang/blob/main/docs/std/task.md#channels)). When it is full, the GPU already has more work than it can start soon, and making more clients wait only makes every answer later. `try_send` doesn't wait, and the client can retry, or a load balancer can send the request to another instance.
 - **The reply channel has room for every piece.** If a client reads slowly, its pieces wait in its own channel. A blocking `send` would stop the generator, and with it every other client in the batch.
-- **A client that leaves stops its job.** When the client disconnects, the server cancels the request task ([http](https://github.com/tsootr/std-docs/blob/main/http.md#server-sent-events)). Its end of the reply channel is dropped, the generator's next `send` to it fails, and `accept` marks the job done. Its cache space is given back after that step.
+- **A client that leaves stops its job.** When the client disconnects, the server cancels the request task ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#server-sent-events)). Its end of the reply channel is dropped, the generator's next `send` to it fails, and `accept` marks the job done. Its cache space is given back after that step.
 
 `check` refuses prompts and settings outside the configured limits with `422`, before anything is queued.
 
@@ -444,7 +444,7 @@ fn main() -> () fails Error {
 
 - **The limits are checked against each other at startup.** If `cache_tokens` couldn't hold the largest request allowed, such a request would wait forever. The program refuses to start instead.
 - **The generator and the server run in one scope** ([13](13-concurrency.md)). If the generator fails, for example because the GPU was lost, the scope cancels the server and `main` fails with exit code 1. A service that can't generate shouldn't keep accepting requests, and the system that runs it (a container orchestrator) restarts it.
-- **`gpu.best()` picks the GPU.** `TSOOTR_GPU=cuda:1` chooses another one, and `tsootr gpu info` lists what the program would see ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#devices)).
+- **`gpu.best()` picks the GPU.** `TSOOTR_GPU=cuda:1` chooses another one, and `tsootr gpu info` lists what the program would see ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#devices)).
 
 ## Testing
 
@@ -529,17 +529,17 @@ $ tsootr test
 ## Speed
 
 - **Batching is the main lever.** With `max_batch = 8`, eight answers are generated in about the time of one, as long as the cache has room for them. Raise `cache_tokens` as far as GPU memory allows: the model's weights and the cache share it.
-- **Compressed weights** make each step read less memory: 4-bit weights are read about four times faster than 16-bit ones ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#compressed-weights-qtensor)).
+- **Compressed weights** make each step read less memory: 4-bit weights are read about four times faster than 16-bit ones ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#compressed-weights-qtensor)).
 - **Reading a prompt uses matrix units.** Many tokens at once turn the matrix products into the kind of work GPUs do fastest, so a 1,000-token prompt takes far less than 1,000 steps.
-- **Recorded launch sequences are not used here.** A `Graph` removes the CPU's cost of queuing each step ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#queues-and-launches)), but it fixes which buffers a step uses, and here the batch changes at every step. A service that wants both can record one graph per batch size.
+- **Recorded launch sequences are not used here.** A `Graph` removes the CPU's cost of queuing each step ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#queues-and-launches)), but it fixes which buffers a step uses, and here the batch changes at every step. A service that wants both can record one graph per batch size.
 
 ## Where to go next
 
 - **A real model.** A package that converts a published model to tinygen's format, or a loader for an existing format, and a tokenizer package. Only `~/model` and the two lines that turn text into tokens change.
 - **Reading long prompts in pieces** between steps, so that a long prompt doesn't pause the other answers.
-- **Several answers to one prompt.** `cache.fork(seq)` gives a new sequence that shares the prompt's cache pages ([gpu-ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#attention)).
+- **Several answers to one prompt.** `cache.fork(seq)` gives a new sequence that shares the prompt's cache pages ([gpu-ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#attention)).
 - **Stop sequences**, such as ending an answer at a blank line: check the decoded text in `accept`.
-- **Metrics**: tokens per second, batch size and queue length with [metrics](https://github.com/tsootr/std-docs/blob/main/metrics.md), to know when to add GPUs.
+- **Metrics**: tokens per second, batch size and queue length with [metrics](https://github.com/tsootr/lang/blob/main/docs/std/metrics.md), to know when to add GPUs.
 
 ## Design rationale
 

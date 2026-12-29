@@ -137,7 +137,7 @@ Generic code is **monomorphised**: the compiler generates specialised code for e
 
 ### Length parameters
 
-A generic can take a **length** as well as types: `comptime N: Int` declares one. It is inferred from the arguments like a type parameter, and it can be used as the length of a fixed-size array, as the length argument of another generic (`Simd<T, N>`, `Mask<N>`, [simd](https://github.com/tsootr/std-docs/blob/main/simd.md)) and as a constant in the body.
+A generic can take a **length** as well as types: `comptime N: Int` declares one. It is inferred from the arguments like a type parameter, and it can be used as the length of a fixed-size array, as the length argument of another generic (`Simd<T, N>`, `Mask<N>`, [simd](https://github.com/tsootr/lang/blob/main/docs/std/simd.md)) and as a constant in the body.
 
 ```tsootr
 /// The sum of every element of a fixed-size array of any length.

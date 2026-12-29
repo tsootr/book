@@ -70,7 +70,7 @@ The split follows one rule: **`~/links` knows nothing about HTTP, and `~/web` kn
 
 ## The data
 
-A link is stored in one table. Migrations are SQL files applied in order, and each is applied once ([sql](https://github.com/tsootr/std-docs/blob/main/sql.md#migrations)):
+A link is stored in one table. Migrations are SQL files applied in order, and each is applied once ([sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md#migrations)):
 
 ```sql file=migrations/0001_create_links.sql
 CREATE TABLE links (
@@ -81,7 +81,7 @@ CREATE TABLE links (
 );
 ```
 
-The project uses SQLite, a database kept in one file, which needs no server. `created_at` is `TEXT` because SQLite stores times as text; the driver converts between that text and `Time` ([sql](https://github.com/tsootr/std-docs/blob/main/sql.md)).
+The project uses SQLite, a database kept in one file, which needs no server. `created_at` is `TEXT` because SQLite stores times as text; the driver converts between that text and `Time` ([sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md)).
 
 The same table as a Tsootr type:
 
@@ -105,7 +105,7 @@ pub struct NewLink {
 }
 ```
 
-`Row` reads a `Link` from a result row, by column name. `Data` converts it to and from JSON ([json](https://github.com/tsootr/std-docs/blob/main/json.md)). `NewLink` is what a client sends: its `code` is optional, and a body without one decodes with `none`.
+`Row` reads a `Link` from a result row, by column name. `Data` converts it to and from JSON ([json](https://github.com/tsootr/lang/blob/main/docs/std/json.md)). `NewLink` is what a client sends: its `code` is optional, and a body without one decodes with `none`.
 
 Then every way a request about links can fail, as one error type:
 
@@ -162,8 +162,8 @@ pub fn check_code(code: Str) -> () fails LinkError {
 }
 ```
 
-- **Why only `http` and `https`.** A short link hides where it leads. A `javascript:` address would run code in the browser of whoever clicks it, so the service refuses every other kind of address. `Url.parse` accepts relative addresses such as `/docs` too; their scheme is empty, so they are refused as well ([encoding](https://github.com/tsootr/std-docs/blob/main/encoding.md)).
-- **Why reserved codes.** The routes `/health` and `/api/…` are more specific than `/{code}`, so they win ([http](https://github.com/tsootr/std-docs/blob/main/http.md#router)). A link with the code `health` could never be followed.
+- **Why only `http` and `https`.** A short link hides where it leads. A `javascript:` address would run code in the browser of whoever clicks it, so the service refuses every other kind of address. `Url.parse` accepts relative addresses such as `/docs` too; their scheme is empty, so they are refused as well ([encoding](https://github.com/tsootr/lang/blob/main/docs/std/encoding.md)).
+- **Why reserved codes.** The routes `/health` and `/api/…` are more specific than `/{code}`, so they win ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#router)). A link with the code `health` could never be followed.
 - `guard … else` states the condition that must hold and leaves the function when it doesn't ([03](03-control-flow.md)), so each rule is one statement.
 
 ## Storing links
@@ -213,7 +213,7 @@ impl LinkStore for SqlLinks {
 
 - **`SqlLinks.open` is the only way to get a `SqlLinks`.** It applies the migrations first, so no code can use a database whose schema is out of date. `sql.embedded_migrations()` puts the files of `migrations/` into the program when it is compiled, so the deployed program doesn't need the folder.
 - **`own db`.** `open` keeps the `Db` in the struct it returns, so it takes ownership of it ([06](06-memory.md#parameter-conventions)).
-- **Each `{value}` in `sql"…"` is a parameter, not text.** A code such as `x'; DROP TABLE links; --` is stored as it is, harmlessly ([sql](https://github.com/tsootr/std-docs/blob/main/sql.md#queries-are-templates-never-strings)).
+- **Each `{value}` in `sql"…"` is a parameter, not text.** A code such as `x'; DROP TABLE links; --` is stored as it is, harmlessly ([sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md#queries-are-templates-never-strings)).
 - **"Already taken" comes from the database.** The insert doesn't check first whether the code exists. Two requests could both check, both see nothing and both insert. The primary key makes the second insert fail with `UniqueViolation`, which `catch` turns into `Taken`.
 - **`code` in the error.** `code` is borrowed from the caller, and the error keeps a copy, which a `Str` makes by itself ([06](06-memory.md#texts)).
 
@@ -252,7 +252,7 @@ pub fn random_code() -> Str with Rand {
 }
 ```
 
-Randomness is a capability too (`with Rand`): in tests, `SeededRand` gives the same codes on every run ([os](https://github.com/tsootr/std-docs/blob/main/os.md#randomness-rand-capability-rand)).
+Randomness is a capability too (`with Rand`): in tests, `SeededRand` gives the same codes on every run ([os](https://github.com/tsootr/lang/blob/main/docs/std/os.md#randomness-rand-capability-rand)).
 
 Creating a link puts the pieces together:
 
@@ -372,7 +372,7 @@ fn delete_link(req: Request) -> () fails LinkError, BadRequest with LinkStore {
 }
 ```
 
-Each handler fails with `LinkError` or `BadRequest` (a body that isn't valid JSON, for instance). Both turn into problem responses, so a handler only returns its result. `link_info` returns a `LinkView`, which is sent as JSON, and `delete_link` returns `()`, which is sent as `204 No Content` ([http](https://github.com/tsootr/std-docs/blob/main/http.md#how-requests-are-handled)).
+Each handler fails with `LinkError` or `BadRequest` (a body that isn't valid JSON, for instance). Both turn into problem responses, so a handler only returns its result. `link_info` returns a `LinkView`, which is sent as JSON, and `delete_link` returns `()`, which is sent as `204 No Content` ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#how-requests-are-handled)).
 
 The API key check is a middleware, a function that runs before the handler and can answer instead of it:
 
@@ -391,11 +391,11 @@ fn require_api_key(own key: Str) -> Middleware {
 }
 ```
 
-`==` on text stops at the first difference, so it takes slightly longer when more of the key is right. Someone who measures many response times could find the key one character at a time. `crypto.equal` always takes the same time ([crypto](https://github.com/tsootr/std-docs/blob/main/crypto.md)).
+`==` on text stops at the first difference, so it takes slightly longer when more of the key is right. Someone who measures many response times could find the key one character at a time. `crypto.equal` always takes the same time ([crypto](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md)).
 
 ## Testing the API
 
-`TestClient` sends requests to the router in memory: no port, no network ([http](https://github.com/tsootr/std-docs/blob/main/http.md#testing)). A helper creates the whole service on an empty database:
+`TestClient` sends requests to the router in memory: no port, no network ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#testing)). A helper creates the whole service on an empty database:
 
 ```tsootr file=src/web/routes_test.tsr
 /// Runs `f` with a client for the whole service, on an empty in-memory database.
@@ -469,7 +469,7 @@ fn main() -> () fails Error {
 }
 ```
 
-- **Settings are checked before anything starts.** `public_url` and `api_key` have no default, so the program stops at once, naming the missing setting, if they aren't given ([config](https://github.com/tsootr/std-docs/blob/main/config.md)).
+- **Settings are checked before anything starts.** `public_url` and `api_key` have no default, so the program stops at once, naming the missing setting, if they aren't given ([config](https://github.com/tsootr/lang/blob/main/docs/std/config.md)).
 - **The key never appears in logs.** `secret` hides it in `Debug` output and in log fields.
 - **`Clock` and `Rand` aren't provided here.** `main` holds every standard capability, with the real implementations ([12](12-capabilities.md#standard-capabilities)). Only `LinkStore` is the program's own.
 
@@ -490,7 +490,7 @@ $ SHORTY_API_KEY=dev-key tsootr run
 {"time":"2026-03-01T09:30:00.002Z","level":"info","msg":"listening","addr":"0.0.0.0:8080","public_url":"http://localhost:8080"}
 ```
 
-In a terminal the log lines are shown in a readable form; when the output goes to a file or another program they are JSON, one object per line ([log](https://github.com/tsootr/std-docs/blob/main/log.md)). Each request adds a line from `access_log`:
+In a terminal the log lines are shown in a readable form; when the output goes to a file or another program they are JSON, one object per line ([log](https://github.com/tsootr/lang/blob/main/docs/std/log.md)). Each request adds a line from `access_log`:
 
 ```text
 {"time":"2026-03-01T09:31:12.408Z","level":"info","msg":"request","method":"GET","path":"/docs","status":302,"duration_ms":0.4,"request_id":"01JNM8Q4"}
@@ -523,18 +523,18 @@ ENTRYPOINT ["/shorty"]
 
 - **The database lives in `/data`**, a volume that outlives the container. Back it up like any other file.
 - **Health checks** call `GET /health`.
-- **Stopping is safe.** On `SIGTERM`, the server stops accepting connections and lets the requests in progress finish ([http](https://github.com/tsootr/std-docs/blob/main/http.md#how-requests-are-handled)).
+- **Stopping is safe.** On `SIGTERM`, the server stops accepting connections and lets the requests in progress finish ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#how-requests-are-handled)).
 - **One instance at a time.** An SQLite file belongs to one machine. To run several instances behind a load balancer, use PostgreSQL (below).
 
 ## Where to go next
 
 Each of these is a small change, because each concern has one place:
 
-- **PostgreSQL.** Replace `sqlite.open` with `postgres.connect` in `main`. The queries are standard SQL and work unchanged; the store's tests can run on a real server with `testing.postgres()` ([testing](https://github.com/tsootr/std-docs/blob/main/testing.md#throwaway-services)).
-- **Caching popular links.** Wrap `SqlLinks` in another `LinkStore` implementation that keeps recent links in Redis ([redis](https://github.com/tsootr/std-docs/blob/main/redis.md)); nothing outside `main` changes.
-- **Rate limiting** link creation with `http.middleware.rate_limit` ([http](https://github.com/tsootr/std-docs/blob/main/http.md#middleware)).
-- **Admin commands** in the same program (`shorty links delete docs`), sharing the configuration and the store ([cli](https://github.com/tsootr/std-docs/blob/main/cli.md#commands-and-configuration)).
-- **A web page** with a form for creating links, using `html"…"` templates ([html](https://github.com/tsootr/std-docs/blob/main/html.md)).
+- **PostgreSQL.** Replace `sqlite.open` with `postgres.connect` in `main`. The queries are standard SQL and work unchanged; the store's tests can run on a real server with `testing.postgres()` ([testing](https://github.com/tsootr/lang/blob/main/docs/std/testing.md#throwaway-services)).
+- **Caching popular links.** Wrap `SqlLinks` in another `LinkStore` implementation that keeps recent links in Redis ([redis](https://github.com/tsootr/lang/blob/main/docs/std/redis.md)); nothing outside `main` changes.
+- **Rate limiting** link creation with `http.middleware.rate_limit` ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#middleware)).
+- **Admin commands** in the same program (`shorty links delete docs`), sharing the configuration and the store ([cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md#commands-and-configuration)).
+- **A web page** with a form for creating links, using `html"…"` templates ([html](https://github.com/tsootr/lang/blob/main/docs/std/html.md)).
 
 ## Design rationale
 

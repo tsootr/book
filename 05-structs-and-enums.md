@@ -244,9 +244,9 @@ Nothing is automatic: without `@derive(Eq)`, `a == b` is a compile error. That w
 | `Copy` | `.copy()`, an explicit duplicate | [06](06-memory.md#copy) |
 | `Plain` | copied implicitly, like numbers (small types only) | [06](06-memory.md) |
 | `Default` | `T.default()` | [09](09-traits-and-generics.md#standard-traits) |
-| `Data` | `json.encode` / `json.decode`, and the same for `toml` and `yaml` | [std/json](https://github.com/tsootr/std-docs/blob/main/json.md#the-data-derive) |
-| `Xml` | `xml.encode` / `xml.decode` | [std/xml](https://github.com/tsootr/std-docs/blob/main/xml.md) |
-| `Wire` | `wire.encode` / `wire.decode` / `wire.view`, and Protocol Buffers | [std/wire](https://github.com/tsootr/std-docs/blob/main/wire.md) |
+| `Data` | `json.encode` / `json.decode`, and the same for `toml` and `yaml` | [std/json](https://github.com/tsootr/lang/blob/main/docs/std/json.md#the-data-derive) |
+| `Xml` | `xml.encode` / `xml.decode` | [std/xml](https://github.com/tsootr/lang/blob/main/docs/std/xml.md) |
+| `Wire` | `wire.encode` / `wire.decode` / `wire.view`, and Protocol Buffers | [std/wire](https://github.com/tsootr/lang/blob/main/docs/std/wire.md) |
 | `Error`, `Problem` | can be used as an error, and as an HTTP error response | [08](08-errors.md#designing-error-types) |
 
 On an enum, `Debug` shows the variant name and its data, without the enum's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for an enum whose variants have no data, and shows the variant name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/lang/blob/main/docs/rules/22-built-in-types.md#how-values-are-shown).
@@ -357,9 +357,9 @@ Two attributes fix the layout of a struct, for data whose bytes are defined by s
 | Attribute | Layout |
 |---|---|
 | `@repr(C)` | fields in declaration order; each field starts at a multiple of its alignment (the size of a number, the alignment of the element for an array, the largest field alignment for a struct), and the size is rounded up to a multiple of the largest alignment. A C compiler does the same, so the layout matches the structs of the operating system and of drivers |
-| `@repr(packed)` | fields in declaration order with no padding at all. For byte-exact formats: the blocks of quantized model weights ([gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#compressed-weights-qtensor)), headers of binary files |
+| `@repr(packed)` | fields in declaration order with no padding at all. For byte-exact formats: the blocks of quantized model weights ([gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#compressed-weights-qtensor)), headers of binary files |
 
-Both are allowed only on structs whose fields have a fixed layout themselves: numbers, `Bool`, `Char`, arrays of these, and other structs with one of the attributes. Both can be combined with `@derive(Plain)`. Seeing a buffer of bytes as a buffer of structs (`Buffer.view<U>`, [gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#buffers)) requires a number type or a struct with one of these attributes, because the bytes must mean the same thing on every target. A field of a packed struct may sit at an unaligned position; reading it copies it out, which costs nothing on current processors.
+Both are allowed only on structs whose fields have a fixed layout themselves: numbers, `Bool`, `Char`, arrays of these, and other structs with one of the attributes. Both can be combined with `@derive(Plain)`. Seeing a buffer of bytes as a buffer of structs (`Buffer.view<U>`, [gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#buffers)) requires a number type or a struct with one of these attributes, because the bytes must mean the same thing on every target. A field of a packed struct may sit at an unaligned position; reading it copies it out, which costs nothing on current processors.
 
 ## Design rationale
 

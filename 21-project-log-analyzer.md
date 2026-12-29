@@ -8,7 +8,7 @@ A good command-line tool does more than compute the right numbers. It reads file
 
 > The complete project is in [examples/projects/logstat](https://github.com/tsootr/examples/tree/main/projects/logstat). Each code block below is part of one of its files, named above the block.
 
-What you need: chapters 1 to 12. The project uses [std/cli](https://github.com/tsootr/std-docs/blob/main/cli.md) for the command line, [std/term](https://github.com/tsootr/std-docs/blob/main/term.md) for output, and [std/math/stats](https://github.com/tsootr/std-docs/blob/main/math.md#statistics-stdmathstats) for percentiles.
+What you need: chapters 1 to 12. The project uses [std/cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md) for the command line, [std/term](https://github.com/tsootr/lang/blob/main/docs/std/term.md) for output, and [std/math/stats](https://github.com/tsootr/lang/blob/main/docs/std/math.md#statistics-stdmathstats) for percentiles.
 
 ## What you will build
 
@@ -62,7 +62,7 @@ The modules follow the steps of the program: read the lines, compute the numbers
 
 ## Reading a log line
 
-The service writes one JSON object per line. `http.middleware.access_log()` writes one for each request ([http](https://github.com/tsootr/std-docs/blob/main/http.md#middleware)):
+The service writes one JSON object per line. `http.middleware.access_log()` writes one for each request ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#middleware)):
 
 ```text
 {"time":"2026-03-01T09:31:12.408Z","level":"info","msg":"request","method":"GET","path":"/docs","status":302,"duration_ms":0.4,"request_id":"01JNM8Q4"}
@@ -102,7 +102,7 @@ pub fn parse_line(line: Str) -> Option<Request> {
 ```
 
 - **Two types for two jobs.** `Line` is the shape of the input, with defaults for fields that other records don't have. `Request` is what the rest of the program works with, and every one of its fields is meaningful. `Line` stays private to the module.
-- **Unknown keys are ignored** when decoding ([json](https://github.com/tsootr/std-docs/blob/main/json.md)): `time`, `level` and `request_id` don't need fields. A newer version of the service can add fields without breaking logstat.
+- **Unknown keys are ignored** when decoding ([json](https://github.com/tsootr/lang/blob/main/docs/std/json.md)): `time`, `level` and `request_id` don't need fields. A newer version of the service can add fields without breaking logstat.
 - **A line that isn't JSON is not an error here.** Log files contain the odd truncated or foreign line. `parse_line` returns `none`, and the caller counts it.
 
 The tests show each kind of line:
@@ -160,7 +160,7 @@ pub fn read(files: List<Path>) -> Requests fails FsError, IoError, Utf8Error wit
 ```
 
 - **Standard input when there are no files** is what makes `kubectl logs … | logstat check` work. Tools that follow this convention can be combined freely.
-- **`read_line()` reads as the loop asks.** The text of a 2 GB log is never in memory at once; only the requests are kept ([fs](https://github.com/tsootr/std-docs/blob/main/fs.md#file)).
+- **`read_line()` reads as the loop asks.** The text of a 2 GB log is never in memory at once; only the requests are kept ([fs](https://github.com/tsootr/lang/blob/main/docs/std/fs.md#file)).
 - **The signature lists exactly what can fail:** a missing file (`FsError`), a read error (`IoError`), or bytes that aren't UTF-8 text (`Utf8Error`). It also says the function reads files and standard input (`with Fs, Stdio`), and nothing else.
 
 The tests give `read` an in-memory file system and fake standard input:
@@ -227,7 +227,7 @@ pub fn summarize(reqs: List<Request>) -> Summary fails stats.EmptyInput {
 }
 ```
 
-**Why percentiles and not the average.** Response times are uneven: most requests are fast and a few are very slow. An average mixes the two and describes neither. The 95th percentile, "p95", is the time that 95 % of requests stay under; p99 shows the slow tail that some users meet. `stats.percentile` computes them ([math](https://github.com/tsootr/std-docs/blob/main/math.md#statistics-stdmathstats)).
+**Why percentiles and not the average.** Response times are uneven: most requests are fast and a few are very slow. An average mixes the two and describes neither. The 95th percentile, "p95", is the time that 95 % of requests stay under; p99 shows the slow tail that some users meet. `stats.percentile` computes them ([math](https://github.com/tsootr/lang/blob/main/docs/std/math.md#statistics-stdmathstats)).
 
 **An empty input fails.** A percentile of no values doesn't exist, and `error_rate` would divide by zero. `summarize` fails with `EmptyInput` instead of returning numbers that mean nothing, and the type system makes every caller decide what to do about it.
 
@@ -255,11 +255,11 @@ pub fn top_paths(reqs: List<Request>, limit: Int) -> List<PathStats> {
 }
 ```
 
-Sorting twice gives a complete order. The second sort decides by request count, and because sorting is *stable* (equal items keep their order, [list](https://github.com/tsootr/std-docs/blob/main/list.md#modifying-mut-lists)), paths with the same count stay in the alphabetical order of the first sort. The output is then the same on every run, which tests and readers both need.
+Sorting twice gives a complete order. The second sort decides by request count, and because sorting is *stable* (equal items keep their order, [list](https://github.com/tsootr/lang/blob/main/docs/std/list.md#modifying-mut-lists)), paths with the same count stay in the alphabetical order of the first sort. The output is then the same on every run, which tests and readers both need.
 
 ## The command line
 
-The commands are an enum, and each command's options are a struct. `@derive(Cli)` turns them into a parser and a help text ([cli](https://github.com/tsootr/std-docs/blob/main/cli.md)):
+The commands are an enum, and each command's options are a struct. `@derive(Cli)` turns them into a parser and a help text ([cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md)):
 
 ```tsootr file=src/main.tsr
 /// logstat: summaries of the access logs of a Tsootr web service.
@@ -427,7 +427,7 @@ pub fn print_top(rows: List<PathStats>) -> () with Stdio {
 }
 ```
 
-`std/term` decides what the output looks like from where it goes ([term](https://github.com/tsootr/std-docs/blob/main/term.md)):
+`std/term` decides what the output looks like from where it goes ([term](https://github.com/tsootr/lang/blob/main/docs/std/term.md)):
 
 - **In a terminal**, the error count is green or red, and the table is aligned and fitted to the window width.
 - **Into a pipe or a file**, colours are left out and the table becomes tab-separated columns, which `cut`, `sort` and `awk` read: `logstat top access.log | sort -t$'\t' -k3 -n -r` sorts by errors.
@@ -490,11 +490,11 @@ The program is one file with no dependencies, so copying it is the whole install
 
 ## Where to go next
 
-- **A progress bar** for large files: `ProgressBar.bytes(size)` wraps the file reader and draws on standard error ([term](https://github.com/tsootr/std-docs/blob/main/term.md#progress-bars-and-spinners)). It is only shown in a terminal.
+- **A progress bar** for large files: `ProgressBar.bytes(size)` wraps the file reader and draws on standard error ([term](https://github.com/tsootr/lang/blob/main/docs/std/term.md#progress-bars-and-spinners)). It is only shown in a terminal.
 - **Constant memory.** `summary` keeps every request to compute percentiles. For very large logs, keep only the times in a list of `Float`, or count them in buckets with `stats.histogram`.
 - **Using every core.** Parse lines in batches with `parallel for` ([13](13-concurrency.md#data-parallelism-parallel-for)); each batch fills its own `Requests`, and the results are combined at the end.
-- **`--since 1h`**, to look only at recent requests: decode the `time` field as a `Time` and compare it with `Time.now() - 1h` ([time](https://github.com/tsootr/std-docs/blob/main/time.md)). The command then needs `Clock`, and tests use `FakeClock`.
-- **Shell completion**: a hidden `completions` command that prints `cli.completions<Command>(shell)` ([cli](https://github.com/tsootr/std-docs/blob/main/cli.md#functions)).
+- **`--since 1h`**, to look only at recent requests: decode the `time` field as a `Time` and compare it with `Time.now() - 1h` ([time](https://github.com/tsootr/lang/blob/main/docs/std/time.md)). The command then needs `Clock`, and tests use `FakeClock`.
+- **Shell completion**: a hidden `completions` command that prints `cli.completions<Command>(shell)` ([cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md#functions)).
 
 ## Design rationale
 

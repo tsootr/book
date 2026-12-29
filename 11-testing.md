@@ -201,7 +201,7 @@ test "half of an even number" for (n: Int) in any where n % 2 == 0 {
 }
 ```
 
-- A **generator** from [`std/testing/gen`](https://github.com/tsootr/std-docs/blob/main/testing.md#property-test-generators) makes only the values you want: numbers in a range, texts of some characters, lists of a length.
+- A **generator** from [`std/testing/gen`](https://github.com/tsootr/lang/blob/main/docs/std/testing.md#property-test-generators) makes only the values you want: numbers in a range, texts of some characters, lists of a length.
 - A **`where` clause** leaves out inputs. Use it when most inputs fit: a test that has to leave out more than ten for each one it needs fails, because it tests too little.
 
 A call in the test that breaks a `requires` clause leaves the input out as well ([16](16-contracts.md#contracts-and-testing)).
@@ -261,7 +261,7 @@ the implementations differ after 2 calls:
   2. insert(NewUser { email: "a@b.c", name: "" })   left: ok(User { id: #2, … })   right: err(DuplicateEmail)
 ```
 
-The sequence is shrunk to the shortest one that shows the difference. The second type argument, `UserId`, names an id type that each implementation generates in its own way: such ids are matched by order of appearance (`#1`, `#2`) instead of by value. The details are in [std/testing](https://github.com/tsootr/std-docs/blob/main/testing.md#comparing-two-implementations).
+The sequence is shrunk to the shortest one that shows the difference. The second type argument, `UserId`, names an id type that each implementation generates in its own way: such ids are matched by order of appearance (`#1`, `#2`) instead of by value. The details are in [std/testing](https://github.com/tsootr/lang/blob/main/docs/std/testing.md#comparing-two-implementations).
 
 [Contracts on the trait](16-contracts.md#contracts-on-trait-methods) check each call on its own. `expect_equivalent` also finds differences that only show over several calls, without anyone having to write the rule down.
 

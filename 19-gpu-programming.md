@@ -2,7 +2,7 @@
 
 A graphics processor (GPU) is a second processor with thousands of small cores. Each core is slower than a CPU core, but together they do the same computation on huge amounts of data far faster: multiplying the matrices of a language model, resizing thousands of images, scanning a large table. Running a large language model (LLM) at a useful speed is practically impossible without one.
 
-Tsootr programs the GPU **in Tsootr**. A function marked `@kernel` runs on the GPU, and the compiler turns it into the native code of each GPU family: NVIDIA, AMD, Apple, Intel, Qualcomm and the GPUs of phones, and the GPU of a web browser. The same source runs on all of them, and the tests run on the CPU without any GPU. The runtime API is in [std/gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md); ready-made operations for LLM inference (matrix products, attention, normalisation) are in [std/gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md).
+Tsootr programs the GPU **in Tsootr**. A function marked `@kernel` runs on the GPU, and the compiler turns it into the native code of each GPU family: NVIDIA, AMD, Apple, Intel, Qualcomm and the GPUs of phones, and the GPU of a web browser. The same source runs on all of them, and the tests run on the CPU without any GPU. The runtime API is in [std/gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md); ready-made operations for LLM inference (matrix products, attention, normalisation) are in [std/gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md).
 
 There are two ways to write a kernel:
 
@@ -62,7 +62,7 @@ A launch doesn't wait: the CPU puts work in a **queue** and continues. The GPU r
 A kernel is a function marked `@kernel`. It is written in a subset of Tsootr that the GPU can run:
 
 - **Parameters** are `Buffer<T>` or `ReadBuffer<T>` (read), `mut Buffer<T>` (read and write), and plain values: numbers, `Bool`, `[T; N]` arrays and `@derive(Plain)` structs ([05](05-structs-and-enums.md)). A parameter marked `comptime` must be a constant at the launch site; each distinct value compiles a separate, specialised kernel (tile sizes are the usual example).
-- **The body** can use local variables, `if`, `match`, loops, arithmetic and the math methods of the number types ([std/math](https://github.com/tsootr/std-docs/blob/main/math.md)), and call ordinary functions that follow the same rules.
+- **The body** can use local variables, `if`, `match`, loops, arithmetic and the math methods of the number types ([std/math](https://github.com/tsootr/lang/blob/main/docs/std/math.md)), and call ordinary functions that follow the same rules.
 - **Not allowed:** anything that allocates on the heap (`List`, `Str`, `Map` growth), capabilities (no I/O from the GPU), [traits as types](09-traits-and-generics.md#traits-as-types), recursion, closures stored beyond the call, `fails` and `try` (a kernel can't return an error; see [panics](#bounds-checks-overflow-and-panics)). The compiler explains which rule a call breaks: `` `format` allocates, which a kernel can't do ``.
 - **A kernel returns nothing.** Results are written into `mut Buffer` parameters.
 
@@ -170,7 +170,7 @@ q.launch(softmax_rows(x, &out, 1024), grid: Grid.programs(rows));
 
 ### Rules and operations
 
-- **Parameters** are `Tensor<T>` (read), `mut Tensor<T>` (written) from [gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#tensors), plain values, and `comptime` parameters ([04](04-functions.md#compile-time-parameters)). The rest of the [kernel rules](#kernels) apply: no heap, no capabilities, no `fails`.
+- **Parameters** are `Tensor<T>` (read), `mut Tensor<T>` (written) from [gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#tensors), plain values, and `comptime` parameters ([04](04-functions.md#compile-time-parameters)). The rest of the [kernel rules](#kernels) apply: no heap, no capabilities, no `fails`.
 - **Positions and shapes are fixed-size arrays**, never lists, since a kernel can't allocate: `at: [row, k]` is an `[Int; 2]`. Inside a kernel, a tensor has a fixed number of dimensions (its *rank*): `t.shape()` returns an `[Int; R]` and `t.dim(i)` one size. The kernel is compiled for the rank of the tensors it is launched with, like a `comptime` parameter, and launching it with another rank compiles another copy.
 - **Tile shapes are compile-time constants**, usually from `comptime` parameters. Combining tiles of incompatible shapes is a compile error that shows both shapes.
 - A tile is a value: it can be stored in local variables, passed to functions and changed in loops.
@@ -198,14 +198,14 @@ q.launch(softmax_rows(x, &out, 1024), grid: Grid.programs(rows));
 | `fn reshape(self, shape)`, `fn transpose(self)`, `fn broadcast(self, shape)` | |
 | `tile.atomic_add(t: mut Tensor<T>, at: [Int; R], v: Tile<T>) -> ()` | adds the block into `t`, safe when several programs add to the same elements |
 
-Quantized weights reach a tile kernel as a byte tensor (`QTensor.blocks()`, [gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md#compressed-weights-qtensor)). The kernel loads a tile of bytes, takes the scales out with `bitcast`, splits the 4-bit values with `unpack4`, and converts them before `tile.dot`; thread kernels can instead see the same bytes as `@repr(packed)` block structs with `Buffer.view` ([05](05-structs-and-enums.md#memory-layout)).
+Quantized weights reach a tile kernel as a byte tensor (`QTensor.blocks()`, [gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#compressed-weights-qtensor)). The kernel loads a tile of bytes, takes the scales out with `bitcast`, splits the 4-bit values with `unpack4`, and converts them before `tile.dot`; thread kernels can instead see the same bytes as `@repr(packed)` block structs with `Buffer.view` ([05](05-structs-and-enums.md#memory-layout)).
 
 ### How tile kernels run
 
 - **On a GPU**, each program becomes one group of threads. The compiler splits each tile across the threads of the group, uses shared memory and subgroup operations for reductions, and sends `tile.dot` to the matrix units.
 - **On an NPU** such as Huawei's Ascend, a processor core doesn't run thousands of threads: it runs one program that sends whole blocks to a matrix unit (16 × 16 × 16 multiplications in one step), to a vector unit (element-wise work and reductions), and copies blocks between the main memory and a small on-chip memory. A tile kernel maps onto this directly: each program runs on one core, `tile.dot` uses the matrix unit, the other operations use the vector unit, and the compiler turns loads and stores into block copies, overlapping the copy of the next block with the computation on the current one.
 
-The same source therefore runs on GPUs and NPUs. Thread kernels (`@kernel`) need threads, so they run only on GPUs: launching one on an NPU fails with `GpuError.Unsupported`, and `Feature.Threads` ([gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#devices)) says which devices can run them.
+The same source therefore runs on GPUs and NPUs. Thread kernels (`@kernel`) need threads, so they run only on GPUs: launching one on an NPU fails with `GpuError.Unsupported`, and `Feature.Threads` ([gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#devices)) says which devices can run them.
 
 ### Safety of tile kernels
 
@@ -220,7 +220,7 @@ The same source therefore runs on GPUs and NPUs. Thread kernels (`@kernel`) need
 | code that must also run on NPUs | algorithms that need control over each thread and subgroup |
 | most code: shorter, and race-free by proof in common cases | code the tile operations can't express |
 
-The operations of [gpu/ops](https://github.com/tsootr/std-docs/blob/main/gpu-ops.md) are written as tile kernels, so they run on every target.
+The operations of [gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md) are written as tile kernels, so they run on every target.
 
 ## Using features of one GPU family
 
@@ -301,7 +301,7 @@ At run time, the program picks the best backend of the machine: the vendor's own
 
 **Ascend.** The compiler produces AscendNPU IR, the open intermediate form that Huawei publishes for its compiler. The last step, from that form to the NPU's machine code, is done by Huawei's compiler from the CANN software, which must be installed on the machine to run anything on an Ascend NPU. It runs when the program first loads its kernels on that machine, and the result is cached, so building still needs no vendor toolkit. This is the only target whose last compilation step is a vendor tool.
 
-**Other GPUs from Chinese vendors.** GPUs with threads like other GPUs are reached through `vulkan` when the vendor ships a Vulkan driver (Moore Threads does). Vendors whose software is compatible with CUDA or HIP only at the source-code level (Hygon, MetaX, Biren and others) are not covered by the `cuda` and `rocm` targets, which produce machine-level code; native targets for them are an open question ([design and research](https://github.com/tsootr/bootstrap/blob/main/docs/internals/research/design-and-research.md#chinese-accelerators)). NPUs of other vendors (Cambricon, Enflame) could be added through tile kernels, if their vendor publishes a compiler entry point as Huawei does. The drivers are loaded when the program starts; a program built with GPU targets still starts on a machine without a GPU, and `gpu.best()` fails with `NoDevice` ([std/gpu](https://github.com/tsootr/std-docs/blob/main/gpu.md#devices)).
+**Other GPUs from Chinese vendors.** GPUs with threads like other GPUs are reached through `vulkan` when the vendor ships a Vulkan driver (Moore Threads does). Vendors whose software is compatible with CUDA or HIP only at the source-code level (Hygon, MetaX, Biren and others) are not covered by the `cuda` and `rocm` targets, which produce machine-level code; native targets for them are an open question ([design and research](https://github.com/tsootr/bootstrap/blob/main/docs/internals/research/design-and-research.md#chinese-accelerators)). NPUs of other vendors (Cambricon, Enflame) could be added through tile kernels, if their vendor publishes a compiler entry point as Huawei does. The drivers are loaded when the program starts; a program built with GPU targets still starts on a machine without a GPU, and `gpu.best()` fails with `NoDevice` ([std/gpu](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md#devices)).
 
 ## Design rationale
 

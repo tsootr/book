@@ -40,17 +40,17 @@ Inside a function declared `with Clock`, the name `Clock` denotes the current im
 
 | Capability | Covers | Real impl | Test impl |
 |---|---|---|---|
-| [`Clock`](https://github.com/tsootr/std-docs/blob/main/time.md) | wall clock, monotonic time, `sleep`, timers | `SystemClock` | `FakeClock` (manual `advance(5s)`) |
-| [`Net`](https://github.com/tsootr/std-docs/blob/main/net.md) | TCP/UDP/TLS/DNS, HTTP client | `SystemNet` | `FakeNet` (in-memory hosts, scripted responses) |
-| [`Fs`](https://github.com/tsootr/std-docs/blob/main/fs.md) | files and directories | `SystemFs` | `MemFs` |
-| [`Env`](https://github.com/tsootr/std-docs/blob/main/os.md) | environment variables, args, cwd | `SystemEnv` | `MapEnv` |
-| [`Rand`](https://github.com/tsootr/std-docs/blob/main/os.md) | randomness | `SystemRand` (CSPRNG) | `SeededRand.new(seed)` |
-| [`Log`](https://github.com/tsootr/std-docs/blob/main/log.md) | structured logging, tracing spans | `Logger` (`Logger.from_env()`) | `CaptureLog` (assertable) |
-| [`Stdio`](https://github.com/tsootr/std-docs/blob/main/io.md) | stdin/stdout/stderr (`println` needs it) | `SystemStdio` | `CaptureStdio` |
-| [`Process`](https://github.com/tsootr/std-docs/blob/main/os.md) | signals, exit | `SystemProcess` | none yet |
-| [`Programs`](https://github.com/tsootr/std-docs/blob/main/os.md#other-programs-command-capability-programs) (import it from `std/os`) | starting other programs | `SystemPrograms` | `FakePrograms` |
-| [`Metrics`](https://github.com/tsootr/std-docs/blob/main/metrics.md) | counters, gauges, histograms | `PromMetrics` / `OtlpMetrics` | `CaptureMetrics` |
-| [`Gpu`](https://github.com/tsootr/std-docs/blob/main/gpu.md) | GPU devices, memory and kernel launches | `SystemGpu` | `CpuGpu` (runs kernels on the CPU, checks races) |
+| [`Clock`](https://github.com/tsootr/lang/blob/main/docs/std/time.md) | wall clock, monotonic time, `sleep`, timers | `SystemClock` | `FakeClock` (manual `advance(5s)`) |
+| [`Net`](https://github.com/tsootr/lang/blob/main/docs/std/net.md) | TCP/UDP/TLS/DNS, HTTP client | `SystemNet` | `FakeNet` (in-memory hosts, scripted responses) |
+| [`Fs`](https://github.com/tsootr/lang/blob/main/docs/std/fs.md) | files and directories | `SystemFs` | `MemFs` |
+| [`Env`](https://github.com/tsootr/lang/blob/main/docs/std/os.md) | environment variables, args, cwd | `SystemEnv` | `MapEnv` |
+| [`Rand`](https://github.com/tsootr/lang/blob/main/docs/std/os.md) | randomness | `SystemRand` (CSPRNG) | `SeededRand.new(seed)` |
+| [`Log`](https://github.com/tsootr/lang/blob/main/docs/std/log.md) | structured logging, tracing spans | `Logger` (`Logger.from_env()`) | `CaptureLog` (assertable) |
+| [`Stdio`](https://github.com/tsootr/lang/blob/main/docs/std/io.md) | stdin/stdout/stderr (`println` needs it) | `SystemStdio` | `CaptureStdio` |
+| [`Process`](https://github.com/tsootr/lang/blob/main/docs/std/os.md) | signals, exit | `SystemProcess` | none yet |
+| [`Programs`](https://github.com/tsootr/lang/blob/main/docs/std/os.md#other-programs-command-capability-programs) (import it from `std/os`) | starting other programs | `SystemPrograms` | `FakePrograms` |
+| [`Metrics`](https://github.com/tsootr/lang/blob/main/docs/std/metrics.md) | counters, gauges, histograms | `PromMetrics` / `OtlpMetrics` | `CaptureMetrics` |
+| [`Gpu`](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md) | GPU devices, memory and kernel launches | `SystemGpu` | `CpuGpu` (runs kernels on the CPU, checks races) |
 
 `Std` is an alias for the full set: `with Std`.
 
@@ -76,7 +76,7 @@ fn handle(path: Str) -> () {
 }
 ```
 
-The lowercase aliases are `fs`, `net`, `env`, `rand` and `log` ([prelude](https://github.com/tsootr/std-docs/blob/main/prelude.md#capabilities-and-their-module-aliases)). The other capabilities have none: write `Clock.now()`, and use `println` for `Stdio`.
+The lowercase aliases are `fs`, `net`, `env`, `rand` and `log` ([prelude](https://github.com/tsootr/lang/blob/main/docs/std/prelude.md#capabilities-and-their-module-aliases)). The other capabilities have none: write `Clock.now()`, and use `println` for `Stdio`.
 
 Use the lowercase form for ordinary calls. Use the capability name when you need the implementation itself, for example to wrap it: `using Log = Log.with_fields(…)` ([below](#providing-capabilities-using)).
 
@@ -185,7 +185,7 @@ fn main() -> () fails Error {
 }
 ```
 
-`PgUserRepo` and `SmtpMailer` are the application's own implementations, written over the handles that [std/sql](https://github.com/tsootr/std-docs/blob/main/sql.md) and [std/mail](https://github.com/tsootr/std-docs/blob/main/mail.md) provide:
+`PgUserRepo` and `SmtpMailer` are the application's own implementations, written over the handles that [std/sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md) and [std/mail](https://github.com/tsootr/lang/blob/main/docs/std/mail.md) provide:
 
 ```tsootr fragment
 struct SmtpMailer { smtp: Smtp }

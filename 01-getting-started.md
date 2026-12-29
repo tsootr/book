@@ -106,7 +106,7 @@ Line by line:
 
 ## How to read this book
 
-The chapters build on each other: chapters 2 to 9 teach the language itself, chapters 10 to 13 how programs are organised, tested and made concurrent, and chapter 14 builds a web service with all of it. Chapters 15 to 19 cover advanced topics you can read when you need them. The [language reference](https://github.com/tsootr/lang/blob/main/docs/reference/README.md) states the exact rules, and the [standard library reference](https://github.com/tsootr/std-docs/blob/main/README.md) documents every module.
+The chapters build on each other: chapters 2 to 9 teach the language itself, chapters 10 to 13 how programs are organised, tested and made concurrent, and chapter 14 builds a web service with all of it. Chapters 15 to 19 cover advanced topics you can read when you need them. The [language reference](https://github.com/tsootr/lang/blob/main/docs/reference/README.md) states the exact rules, and the [standard library reference](https://github.com/tsootr/lang/blob/main/docs/std/README.md) documents every module.
 
 ## The shape of a Tsootr program
 

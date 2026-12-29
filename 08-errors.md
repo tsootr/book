@@ -215,7 +215,7 @@ val lengths = names.map(fn(n) => n.len());                  // E = Never: no `tr
 val ports = try inputs.map(fn(s) => parse_port(s));          // E = ParseError: must be marked
 ```
 
-`E = Never` means the call can't fail, so it needs no marking. All standard functions that run their closure at once (`map`, `filter` and `fold` on a list, `for_each`, `Mutex.lock`, `scope`, `timeout`, …) are error-polymorphic. The lazy adapters of an iterator aren't, because they only store the closure ([std/iter](https://github.com/tsootr/std-docs/blob/main/iter.md#consumers-run-the-iterator)). That avoids the classic checked-exceptions problem where callbacks can't fail.
+`E = Never` means the call can't fail, so it needs no marking. All standard functions that run their closure at once (`map`, `filter` and `fold` on a list, `for_each`, `Mutex.lock`, `scope`, `timeout`, …) are error-polymorphic. The lazy adapters of an iterator aren't, because they only store the closure ([std/iter](https://github.com/tsootr/lang/blob/main/docs/std/iter.md#consumers-run-the-iterator)). That avoids the classic checked-exceptions problem where callbacks can't fail.
 
 Note the asymmetry with [capabilities](12-capabilities.md). A closure *captures* the capabilities available where it was created, but its errors always *propagate* to whoever calls it. A capability is an ambient resource, while an error is a result the caller has to react to.
 

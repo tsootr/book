@@ -428,7 +428,7 @@ fn main() -> () fails Error {
 
 On SIGTERM, the runtime cancels the root scope. Tasks stop at their next suspension point, the server stops accepting connections, drains in-flight requests (the default grace period is 10 s), and `main` returns. Graceful shutdown comes for free.
 
-Long-lived *connections* follow the same rule: a WebSocket or Server-Sent Events handler is a request task that runs until the client leaves or the server shuts down ([std/http](https://github.com/tsootr/std-docs/blob/main/http.md#websockets)).
+Long-lived *connections* follow the same rule: a WebSocket or Server-Sent Events handler is a request task that runs until the client leaves or the server shuts down ([std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#websockets)).
 
 There is deliberately no *detached* spawn, that is, no way to start a task that keeps running after the code that started it has finished. Every task belongs to a scope, so none can be forgotten.
 

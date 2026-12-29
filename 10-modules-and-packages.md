@@ -43,7 +43,7 @@ An import path starts in one of three places:
 
 | Path starts with | Refers to | Example |
 |---|---|---|
-| `std/` | the standard library, documented in [std/](https://github.com/tsootr/std-docs/blob/main/README.md) | `std/http` |
+| `std/` | the standard library, documented in [std/](https://github.com/tsootr/lang/blob/main/docs/std/README.md) | `std/http` |
 | `~` | the **current package** (its `src/` directory) | `~/users` |
 | a package name | another package, listed in `[dependencies]` | `github.com/acme/stripe` |
 
@@ -75,7 +75,7 @@ Rules:
 - There are no glob imports (`.*`). Every name in scope comes from somewhere you can see, which helps readers, grep and AI tools.
 - Unused imports are an error.
 - Import cycles between modules are a compile error. The message shows the cycle and suggests extracting the shared part.
-- The **prelude** is imported implicitly. It contains the built-in types (`Int`, `Str`, `List`, `Map`, `Set`, `Option`, `Result`, `Box`, `Rc`, `Arc`, …), the core traits, `print`/`println`, `assert`, `panic`, `todo`, `unreachable`, `sleep` and `timeout`, and the lowercase capability modules `fs`, `net`, `env`, `rand` and `log` ([12](12-capabilities.md#two-ways-to-call-a-capability-loginfo-and-loginfo)). See [Built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md) and [std/prelude](https://github.com/tsootr/std-docs/blob/main/prelude.md).
+- The **prelude** is imported implicitly. It contains the built-in types (`Int`, `Str`, `List`, `Map`, `Set`, `Option`, `Result`, `Box`, `Rc`, `Arc`, …), the core traits, `print`/`println`, `assert`, `panic`, `todo`, `unreachable`, `sleep` and `timeout`, and the lowercase capability modules `fs`, `net`, `env`, `rand` and `log` ([12](12-capabilities.md#two-ways-to-call-a-capability-loginfo-and-loginfo)). See [Built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md) and [std/prelude](https://github.com/tsootr/lang/blob/main/docs/std/prelude.md).
 - Your own names hide prelude names: a variable, parameter, function, type or import named `max` or `log` wins in its scope, with no error or warning. Writing `import std/log;` is allowed: it binds the same module and changes nothing.
 
 ## Visibility
@@ -156,7 +156,7 @@ targets = ["cuda:sm_80", "rocm:gfx1100", "metal", "vulkan", "ascend"]   # GPU an
 
 `[gpu] targets` lists the GPU families whose code is compiled into the program ([19](19-gpu-programming.md#targets)); a package without kernels needs no `[gpu]` section.
 
-A few large, rarely needed parts of the standard library are only compiled when listed in `std_features`: `http3` ([http](https://github.com/tsootr/std-docs/blob/main/http.md)) and `image-avif` (AVIF encoding, [image](https://github.com/tsootr/std-docs/blob/main/image.md#formats)).
+A few large, rarely needed parts of the standard library are only compiled when listed in `std_features`: `http3` ([http](https://github.com/tsootr/lang/blob/main/docs/std/http.md)) and `image-avif` (AVIF encoding, [image](https://github.com/tsootr/lang/blob/main/docs/std/image.md#formats)).
 
 ### Dependencies
 

@@ -116,9 +116,9 @@ Lints are part of `tsootr check`. Lints have stable names and three levels (`all
 | `unnamed-literal-arg` | warn | `f(x, true, 3)` with more than 2 parameters: use `f(x, deep: true, limit: 3)` |
 | `lock-across-io` | warn | blocking I/O while holding a `Mutex` (*planned*) |
 | `pub-error-type` | warn | public functions of a library that `fails Error` |
-| `float-money` | warn | a `Float` field, parameter or column named like an amount (`price`, `amount`, `total`, `balance`, `cost`, `tax`): suggests `Decimal` ([math](https://github.com/tsootr/std-docs/blob/main/math.md#decimal)) (*planned*) |
+| `float-money` | warn | a `Float` field, parameter or column named like an amount (`price`, `amount`, `total`, `balance`, `cost`, `tax`): suggests `Decimal` ([math](https://github.com/tsootr/lang/blob/main/docs/std/math.md#decimal)) (*planned*) |
 | `gpu-unproven-write` | warn | a write in a `@kernel` that the compiler can't prove free of races between GPU threads; checked at run time by `CpuGpu` in tests ([19](19-gpu-programming.md#races-between-gpu-threads)) (*planned*) |
-| `secret-branch` | warn | a value of an `@secret` type used in a condition or as an index: use `std/crypto/ct` ([crypto](https://github.com/tsootr/std-docs/blob/main/crypto.md#constant-time-operations)) (*planned*) |
+| `secret-branch` | warn | a value of an `@secret` type used in a condition or as an index: use `std/crypto/ct` ([crypto](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md#constant-time-operations)) (*planned*) |
 | `raw-archive` | warn | `archive.raw_tar_writer` outside tests: it can produce archives that are unsafe to extract (*planned*) |
 | `raw-html` | warn | `Html.raw(…)`: unescaped HTML, to be reviewed (*planned*) |
 | `raw-xml` | warn | `XmlDoc.raw(…)`: unescaped XML, to be reviewed (*planned*) |
