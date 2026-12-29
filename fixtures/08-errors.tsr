@@ -56,6 +56,8 @@ struct Config { port: Int = 8080 }
 enum ConfigError {
     @{ msg: "cannot read the configuration", source: cause }
     Read(cause: FsError),
+    @{ msg: "the configuration is not text", source: cause }
+    NotText(cause: Utf8Error),
     @{ msg: "invalid TOML", source: cause }
     Parse(cause: TomlError),
     @{ msg: "{reason}" }

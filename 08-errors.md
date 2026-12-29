@@ -134,7 +134,7 @@ fn load_config(path: Path) -> Config
     fails ConfigError
     with  Fs
 {
-    val text = try fs.read_to_str(path);           // FsError → ConfigError
+    val text = try fs.read_to_str(path);           // FsError, Utf8Error → ConfigError
     val cfg  = try toml.decode<Config>(text);      // TomlError → ConfigError
     try cfg.validate();
     cfg

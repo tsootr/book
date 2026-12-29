@@ -18,7 +18,7 @@ Tsootr is designed for a world where a lot of code is written, reviewed and refa
 
 - It is deterministic and has **no configuration**.
 - It is idempotent, and a change to one line produces a minimal diff.
-- It sorts and groups imports. It is planned that it also removes unused ones.
+- It sorts and groups imports.
 - `tsootr fmt --check` is meant for CI.
 
 ## Diagnostics
