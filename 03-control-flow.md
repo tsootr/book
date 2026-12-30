@@ -203,6 +203,8 @@ Loop variables can't be reassigned. `for x in coll` borrows `coll` read-only for
 
 `for x in own coll` consumes the collection and moves each element out.
 
+A loop also consumes an iterator, such as a range that you keep in a variable. Write `for n in r.copy()` to use `r` again.
+
 ### `while`
 
 ```tsootr
