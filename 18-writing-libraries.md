@@ -123,7 +123,7 @@ val POLY: UInt32 = 0x82F6_3B78;
 val TABLES: [[UInt32; 256]; 4] = comptime make_tables();
 
 /// Continues a CRC with more data: `update(crc32c(a), b) == crc32c(a + b)`.
-pub fn update(crc: UInt32, data: Bytes) -> UInt32 {
+export fn update(crc: UInt32, data: Bytes) -> UInt32 {
     mut c = ~crc;
     val full = data.len() - data.len() % 4;
     for block in data.slice(0..full).chunks_exact(4) {        // no bounds checks: rule 1

@@ -52,7 +52,7 @@ println(USER_COLUMNS.len());
 |---|---|
 | `ty.name()` | `"User"` |
 | `ty.kind()` | `.Struct`, `.Enum`, `.Primitive`, … |
-| `ty.fields()` | the fields of a struct: `f.name`, `f.ty`, `f.is_pub`, `f.has_default`, and `f.default()` for the code of its default value |
+| `ty.fields()` | the fields of a struct: `f.name`, `f.ty`, `f.is_open`, `f.has_default`, and `f.default()` for the code of its default value |
 | `ty.variants()` | the variants of an enum: `v.name`, `v.fields`, and `v.pattern()` for the pattern that matches it |
 | `ty.implements(Trait)` | `Bool` |
 | `ty.attributes()` | the names of the attributes on the declaration |
@@ -67,7 +67,7 @@ A derive is a `comptime` function that receives a type and returns an `impl` as 
 ```tsootr
 # trait Columns { fn columns() -> List<Str>; }
 /// A derive that generates `fn columns() -> List<Str>` for SQL mapping.
-pub derive Columns(ty: Type) -> Impl
+export derive Columns(ty: Type) -> Impl
     attrs { column: Option<Str> = none, skip: Bool = false }
 {
     val names = ty.fields()
@@ -118,7 +118,6 @@ Attributes read by the compiler itself:
 | `@tune(name: [values…], …)` | on a kernel with `comptime` parameters: measures each combination on first use per device and keeps the fastest ([gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#speed)) |
 | `@multiversion(levels: [...])` | compiles a function once per processor level and picks the fastest one the machine supports when the program starts ([simd](https://github.com/tsootr/lang/blob/main/docs/std/simd.md#processor-levels-and-multiversion)) |
 | `@secret` | on a type: its values must not decide a branch or an index; checked by the `secret-branch` lint ([crypto](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md#constant-time-operations)) |
-| `@open` | on a `pub` struct: every field has the struct's visibility ([05](05-structs-and-enums.md#field-visibility)) |
 | `@deprecated("use X")` | warns where it is used |
 | `@must_use` | ignoring the return value is an error |
 | `@internal` | public for technical reasons only: `tsootr doc` leaves it out |
@@ -155,7 +154,7 @@ enum ApiError {
 **A derive declares the attributes it reads**, with their types and whether they are required, in an `attrs { … }` clause:
 
 ```tsootr fragment
-pub derive Problem(ty: Type) -> Impl
+export derive Problem(ty: Type) -> Impl
     attrs { status: Int = 500, private: List<Field> = [] }
 {
     val arms = ty.variants().map(fn(v) => quote {
@@ -242,7 +241,7 @@ fn handle_signup(req: Request) -> Response
 A **template literal** is a string literal prefixed with a tag: `sql"…"`, `html"…"`, `url"…"`, `shell"…"`. The tag names a type that implements the `TemplateFormat` trait. The format decides, **at compile time**, how the literal's text is parsed and how each `{value}` is checked and inserted. The result is a typed value (`SqlTemplate`, `Html`, `Url`, …), never a plain `Str`, so a function that needs safe SQL or HTML can demand it in its signature.
 
 ```tsootr fragment
-pub trait TemplateFormat {
+export trait TemplateFormat {
     type Output;         // what a literal gives
     type Plan;           // what `parse` finds out about the text
     type Value: Copy;    // what each `{value}` becomes

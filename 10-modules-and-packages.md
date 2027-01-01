@@ -62,7 +62,7 @@ import myapp/users.{User};      // error[E1201]: a package imports its own modul
 Rules:
 
 - Inside a package, its own modules must be imported with `~`. Importing them through the package's name is an error, and `tsootr fix` (*planned*) rewrites such imports.
-- Black-box tests in `tests/` also use `~`. Because they live outside `src/`, they see only `pub` items, exactly like code in another package. The files of one directory in `tests/` form one module, so a helper in one of them can be used in the others.
+- Black-box tests in `tests/` also use `~`. Because they live outside `src/`, they see only `export` items, exactly like code in another package. The files of one directory in `tests/` form one module, so a helper in one of them can be used in the others.
 - `~` never reaches outside the current package. Other packages, including other packages of the same workspace, are imported by their full name.
 - Diagnostics write the modules of your package as you do, with `~`. Generated documentation and `tsootr query` show the full name (`myapp/users.find`), because a reader of those may be looking at several packages at once.
 - Paths are always complete: there are no paths relative to the current file (such as "the directory above this one"). Renaming a file, or splitting it into several files of the same directory, never changes its imports, and the same import line means the same module in every file.
@@ -83,41 +83,44 @@ Rules:
 | Modifier | Visible to |
 |---|---|
 | *(none)* | the current module (all files in its directory) |
-| `pub(pkg)` | the current package |
-| `pub` | everyone |
+| `export(package)` | the current package |
+| `export` | everyone |
+
+`export` is the other side of `import`.
 
 ```tsootr
-# pub struct UserId(Int);
-# @derive(Error, Debug) @{ msg: "database error" } pub struct DbError {}
+# export opaque struct UserId(Int);
+# @derive(Error, Debug) @{ msg: "database error" } export struct DbError {}
 # capability trait Db { fn user(self, id: UserId) -> Option<User> fails DbError; }
-pub struct User {
-    pub id: UserId,
-    pub name: Str,
-    password_hash: Str,        // module-private: cannot be read or set outside
+export opaque struct User {
+    id: UserId,
+    name: Str,
+    password_hash: Str,        // other packages can't read or set a field of an `opaque` struct
 }
 
-pub fn find(id: UserId) -> Option<User> fails DbError with Db { try Db.user(id) }
+export fn find(id: UserId) -> Option<User> fails DbError with Db { try Db.user(id) }
 fn hash(pw: Str) -> Str { pw }     // private helper (a real one would use std/crypto)
 ```
 
 Rules:
 
-- A `pub` function cannot expose a private type in its signature (an error that says which type).
+- An `export` function cannot expose a private type in its signature (an error that says which type).
 - Trait implementations have the visibility of the trait and the type together.
-- `@internal` on a `pub` item hides it from generated docs while keeping it usable. Use it for cross-package internals and treat it as a code smell.
-- A struct field has its own visibility, private by default, even in a `pub` struct. `@open` on a struct gives every field the struct's visibility, for structs that are only data ([05](05-structs-and-enums.md#field-visibility)).
+- `@internal` on an `export` item hides it from generated docs while keeping it usable. Use it for cross-package internals and treat it as a code smell.
+- Fields, methods, functions and constants of a type are as visible as the type. Nothing is written before them.
+- `helper` before a member of an exported type keeps it inside the package: `helper fn check(self) -> () { … }`.
+- `readonly` and `opaque` say what other packages can do with the fields of a struct ([05](05-structs-and-enums.md#field-visibility)).
 
-Using a private field from another module is an error. The compiler suggests both ways out:
+Using a field of an `opaque` struct from another package is an error:
 
-```tsootr compile_fail E1202
-# import ~/users.{User};
+```text
 fn show(u: User) -> () with Stdio {
-    println(u.password_hash);   // error[E1202]: field `password_hash` of `User` is private to module `~/users`
-                                //   help: add `pub` to the field `password_hash`, or `@open` to the struct `User`
+    println(u.password_hash);   // error[E1202]: field `password_hash` of `User` can't be used here: `User` is `opaque` outside its package
+                                //   help: use a function of `User`
 }
 ```
 
-When a field is private on purpose, as `password_hash` is, the answer is neither: the `users` module offers a function for what the caller needs, such as `users.check_password(u, attempt)`.
+Its package offers a function for what the caller needs, such as `users.check_password(u, attempt)`.
 
 ## Packages
 
@@ -167,7 +170,7 @@ A package can use another one from a directory of the same computer, for example
 "acme/shapes" = { path = "../shapes" }
 ```
 
-The name is the one that the package gives itself in its own `tsootr.toml`. Its modules are imported with it: `import acme/shapes;`, or `import acme/shapes/round.{Circle};` for the directory `src/round/`. You see only what is `pub` there. Its tests stay out of your program.
+The name is the one that the package gives itself in its own `tsootr.toml`. Its modules are imported with it: `import acme/shapes;`, or `import acme/shapes/round.{Circle};` for the directory `src/round/`. You see only what is `export` there. Its tests stay out of your program.
 
 A package without a `path` comes from the network (*planned*):
 
@@ -202,7 +205,8 @@ The `edition` key pins the syntax of a package, its prelude, and which lints are
 
 - **Directory = module** (Go) is the simplest mapping, and it never drifts out of sync with the file system.
 - **`~` for the current package** keeps the package name in one place (`tsootr.toml`), so renaming a package touches no source file. The sign `~` is read as "home": the package's own root. Paths are always absolute rather than relative to the current file, so an import line reads the same everywhere and survives moving files.
-- **Private by default** (fields and items): forgetting `pub` is a compile error with a one-word fix. Forgetting to hide something would raise no error, and once other code uses it, hiding it is a breaking change. Making the cheap mistake the likely one keeps invariants and secrets safe. Public-by-default (Kotlin) and all-public (C) were considered and rejected for this reason; `@open` keeps data-only structs as short as they would be there.
+- **Items are private by default**: forgetting `export` is a compile error with a one-word fix. Forgetting to hide something would raise no error, and once other code uses it, hiding it is a breaking change. Public-by-default (Kotlin) and all-public (C) were considered and rejected for this reason.
+- **Members follow their type**: most methods of an exported type are meant for its users, so the word stands on the few that aren't. `helper` is easy to see and easy to search for.
 - **The prelude is the weakest scope.** Every name you declare or import hides a prelude name with the same spelling. Making prelude names reserved was considered and rejected: each addition to the prelude would then break every program that already used the name. Libraries can't cause such clashes at all, because there are no glob imports. Rust's prelude works the same way.
 - **No glob imports and no cycles** make the dependency graph clear to humans, tools and AI models, and keep incremental builds fast.
 - **No install-time scripts** remove the largest supply-chain attack vector in npm/PyPI/crates.

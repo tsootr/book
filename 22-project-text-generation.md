@@ -84,8 +84,7 @@ A model is a list of *layers* with the same structure, plus a table that turns t
 
 ```tsootr file=src/model/model.tsr
 /// The weights of one layer. Matrices are compressed, one output per row.
-@open
-pub struct Layer {
+export struct Layer {
     attn_norm: Tensor<Float32>,
     wq: QTensor,
     wk: QTensor,
@@ -98,8 +97,7 @@ pub struct Layer {
 }
 
 /// A model whose weights are on the GPU.
-@open
-pub struct Model {
+export struct Model {
     device: Device,
     config: ModelConfig,
     embed: QTensor,
@@ -154,7 +152,7 @@ impl Weights {
 /// `tokens` are split evenly between `seqs`: either one sequence with all
 /// the tokens of its prompt, or several sequences with one new token each.
 /// Their keys and values are added to `cache`.
-pub fn forward(m: Model, q: Queue, mut cache: KvCache, tokens: List<Int32>, seqs: List<SeqId>) -> Tensor<Float32> fails GpuError {
+export fn forward(m: Model, q: Queue, mut cache: KvCache, tokens: List<Int32>, seqs: List<SeqId>) -> Tensor<Float32> fails GpuError {
     val per_seq = tokens.len() / seqs.len();
     // Each sequence continues where its cached tokens end.
     mut positions: List<Int32> = [];
@@ -202,7 +200,7 @@ impl Model {
     /// the text. It has the shape of a real model, so every operation runs,
     /// but the outputs of its attention and feed-forward parts are zero.
     /// For tests, and for trying the service with `model = "builtin:counting"`.
-    pub fn counting(own device: Device) -> Model fails GpuError {
+    fn counting(own device: Device) -> Model fails GpuError {
         val c = ModelConfig { vocab: 257, dim: 320, layers: 2, heads: 4, kv_heads: 4, head_dim: 80, ffn_dim: 640 };
         val q = device.queue();
         // Token t is represented by the unit vector t, and output row v reads
@@ -250,8 +248,7 @@ request task ──Job──►┘          (owns the GPU, the      └──Pie
 
 ```tsootr file=src/gen/generator.tsr
 /// One request for text, sent by an HTTP handler to the generator.
-@open
-pub struct Job {
+export struct Job {
     prompt: Bytes,
     max_tokens: Int,
     sampling: Sampling,
@@ -272,7 +269,7 @@ The generator's loop:
 /// Generates the jobs that arrive on `inbox`, several at a time, until the
 /// channel is closed. It is the only code that uses the GPU, so it decides
 /// alone how its memory is shared.
-pub fn run_generator(model: Model, inbox: Receiver<Job>, limits: Limits) -> () fails GpuError {
+export fn run_generator(model: Model, inbox: Receiver<Job>, limits: Limits) -> () fails GpuError {
     val q = model.device.queue();
     mut cache = try model.new_cache(limits.cache_tokens);
     mut waiting: List<Job> = [];
@@ -357,7 +354,7 @@ The model writes one byte per step, but a character such as `é` takes two bytes
 impl Utf8Decoder {
     /// The text that `b` completes, if any. A byte sequence that can't be
     /// UTF-8 becomes the replacement character "\u{FFFD}" (�).
-    pub fn push(mut self, b: Byte) -> Option<Str> {
+    fn push(mut self, b: Byte) -> Option<Str> {
         self.pending.push(b);
         val need = char_len(self.pending[0]);
         if need > 0 && self.pending.len() < need {

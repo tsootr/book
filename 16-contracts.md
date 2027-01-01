@@ -35,12 +35,12 @@ Contracts serve three readers at once:
 ```tsootr
 contract at_most_100(n: Int) = n <= 100;
 contract non_empty<T>(xs: List<T>) = !xs.is_empty();
-pub contract valid_email(s: Str) = s.contains('@') && s.len() <= 254
+export contract valid_email(s: Str) = s.contains('@') && s.len() <= 254
     else "not a valid email address: {s}";
 ```
 
 - The return type is always `Bool`, and you never write it.
-- Generics, bounds and `pub` work exactly as they do for functions.
+- Generics, bounds and `export` work exactly as they do for functions.
 - `else "message"` is optional. The message is an interpolated string that can use the parameters, and it appears in the violation report.
 
 ### Block form: a list of clauses
@@ -207,12 +207,12 @@ panic: contract violated: requires `positive(amount)` of `Account.withdraw`
   callee:   src/bank/account.tsr:22:8
 ```
 
-**Checking modes** (`tsootr build --contracts=all|pub|none`):
+**Checking modes** (`tsootr build --contracts=all|export|none`):
 
 | Mode | Default for | Checks |
 |---|---|---|
 | `all` | debug builds, `tsootr test`, `tsootr fuzz` | every clause |
-| `pub` | nothing: on request | `requires` of `pub` functions (API boundaries). Everything else is compiled out |
+| `export` | nothing: on request | `requires` of `export` functions (API boundaries). Everything else is compiled out |
 | `none` | release builds | nothing. Contracts remain documentation and test oracles |
 
 Because contracts are pure, compiling them out never changes behaviour. The checks help you during development. Later, `tsootr verify` will prove contracts without running the program ([open questions](#open-questions)), and take the place of the checks.
@@ -230,7 +230,7 @@ A violation does not have to bring the whole program down, though. Like every pa
 | inside `isolate(…)` | the panic stops there and becomes an `err(TaskPanicked)` value (see below) |
 | in `main`, outside any of these | the program prints the report and exits with code 101; in production the process supervisor restarts it |
 
-**1. Check untrusted input before calling.** A contract on a `pub` function is a promise the *caller* must keep. Code that receives input from outside (a request, a file, a message queue) checks it first and fails with a proper error. Contracts are ordinary predicates, so the caller can test the same one:
+**1. Check untrusted input before calling.** A contract on an `export` function is a promise the *caller* must keep. Code that receives input from outside (a request, a file, a message queue) checks it first and fails with a proper error. Contracts are ordinary predicates, so the caller can test the same one:
 
 ```tsootr fragment
 fn withdraw_handler(req: Request) -> Response fails ApiError {

@@ -8,16 +8,16 @@ Programs model things: a user, an order, the result of a payment. Tsootr has two
 ## Structs
 
 ```tsootr
-pub struct User {
+export readonly struct User {
     id: UserId,
     email: Str,
     name: Str,
-    roles: List<Role> = [],        // default value
-    pub created_at: Time,          // `pub`: visible outside the module
+    roles: List<Role> = [],    // default value
+    created_at: Time,
 }
 ```
 
-Fields are separated by commas, with an optional trailing comma (`struct Point { x: Float, y: Float }`). The same rule applies to enum variants. Fields are private to their module by default: only code in the same module can read or set them. A `pub` field can be used from other modules only if its struct is `pub` too. A struct without `pub` can't be named outside its module at all. Visibility is covered in [10](10-modules-and-packages.md#visibility).
+Fields are separated by commas, with an optional trailing comma (`struct Point { x: Float, y: Float }`). The same rule applies to enum variants. A field has no visibility of its own: whoever can see the struct can use its fields. A struct without `export` can't be named outside its module at all. The word `readonly` limits what other packages can do, as [below](#field-visibility). Visibility is covered in [10](10-modules-and-packages.md#visibility).
 
 ### Construction
 
@@ -29,11 +29,11 @@ val u = User { id: UserId(1), email: "a@b.c", name: "Ada", created_at: Time.now(
 
 - Shorthand: `User { id, email, name, created_at }` when local variables have the same names.
 - Update syntax: `User { name: "Grace", ..u }` (moves or copies the remaining fields from `u`, using the usual rules).
-- Outside its module, a struct with private fields can't be built with a literal. Its module provides a constructor function (by convention `new` or `from_…`) that can validate:
+- Another package can't build a `readonly` or `opaque` struct with a literal. The package of the struct provides a constructor function (by convention `new` or `from_…`) that can validate:
 
 ```tsootr
 impl User {
-    pub fn new(own email: Str, own name: Str, now: Time) -> Option<User> {
+    fn new(own email: Str, own name: Str, now: Time) -> Option<User> {
         guard email.contains('@') else { return none; }      // invalid: no user
         User { id: UserId.generate(), email, name, created_at: now }
     }
@@ -44,33 +44,40 @@ There are no constructors with special syntax and no destructors except `Drop` (
 
 ### Field visibility
 
-The fields of `User` are private, except `created_at`, and that is on purpose. Code in another module can't build a `User` with a literal, so every `User` it gets went through `User.new` and has an email that contains `@`. It can read `u.created_at`, but it can't read or change `u.email`.
+Inside a package, a struct has no secrets: every module that can see it can read and change its fields. For other packages, the struct says once what they can do:
 
-Some structs are only data: there is nothing to check, and every field is meant to be read. Writing `pub` on each field would be noise. Instead, put `@open` above the struct: every field then has the visibility of the struct. (`@open` is an *attribute*, explained in [Attributes](#attributes) below.)
+| Written | Read fields | Change fields | Build with a literal |
+|---|---|---|---|
+| `export struct` | yes | yes | yes |
+| `export readonly struct` | yes | no | no |
+| `export opaque struct` | no | no | no |
+
+`User` is `readonly`, and that is on purpose. Another package can't build a `User` with a literal, so every `User` it gets went through `User.new` and has an email that contains `@`. It can read `u.email`, but it can't change it.
+
+Some structs are only data, such as coordinates, settings or a parsed record. There is nothing to check, so a plain `export` is right:
 
 ```tsootr
-@open
-pub struct Point {
+export struct Point {
     x: Float,
     y: Float,
 }
 
-val p = Point { x: 1.0, y: 2.0 };   // allowed in any module
+val p = Point { x: 1.0, y: 2.0 };   // allowed in any package
 ```
 
-Use `@open` for plain data such as coordinates, settings or a parsed record. Don't use it for a type whose constructor checks something, like `User`: any module could set an open field to any value.
+Use `opaque` when other packages shouldn't even know which fields there are, so that you can change them later.
 
 Rules:
 
-- `@open` only applies to a struct marked `pub` (or `pub(pkg)`, [10](10-modules-and-packages.md#visibility)). On a private struct it would change nothing, so it is an error.
-- The fields of an `@open` struct can't have their own `pub`. Mixing public and private fields is written without `@open`.
-- An `@open` struct can't declare a type invariant ([16](16-contracts.md#type-invariants)), because code in other modules could break it.
+- `readonly` and `opaque` stand only on a struct with plain `export`. Elsewhere they would change nothing, so they are an error.
+- A struct with a type invariant ([16](16-contracts.md#type-invariants)) and `export` is `readonly` or `opaque`, because other packages could break the invariant.
+- `readonly` is about the fields themselves. Another package can replace the whole value, and call methods with `mut self` on it.
 
 ```tsootr compile_fail E1203
-@open
-pub struct Point {
-    pub x: Float,      // error[E1203]: field `x` of `@open` struct `Point` has its own visibility
-    y: Float,          //   help: remove `pub`; `@open` already makes every field `pub`
+export struct Range {           // error[E1203]: other packages can change the fields of `Range`, so its invariant can't be kept
+    from: Int,                  //   help: write `export readonly struct Range` or `export opaque struct Range`
+    to: Int,
+    invariant from <= to,
 }
 ```
 
@@ -90,7 +97,7 @@ println(u.email);
 A one-field tuple struct creates a distinct type at zero cost. It is the main tool for avoiding "stringly typed" APIs:
 
 ```tsootr
-struct UserId(Int);
+export struct UserId(Int);
 
 fn find(id: UserId) -> Option<User> { none }
 
@@ -105,35 +112,33 @@ A plain `Int` is not a `UserId`, so mixing them up is a compile error:
 _ = find(42);               // error[E0201]: expected `UserId`, found `Int`
 ```
 
-The field of a newtype is private to its module, like any field ([field visibility](#field-visibility)). Positional fields can't be marked `pub`, so there are two kinds of newtype:
+The field of a newtype is as visible as the newtype, like any field ([field visibility](#field-visibility)). So there are two kinds of newtype:
 
-- **A plain label**, which any module may build and unwrap, is `@open`:
+- **A plain label**, which any package may build and unwrap, has a plain `export`:
 
   ```tsootr fragment
-  @open
-  pub struct UserId(Int);     // other modules can write UserId(42) and id.0
+  export struct UserId(Int);     // other packages can write UserId(42) and id.0
   ```
 
-- **A checked value**, such as an email address, stays closed. Its module offers a function that checks the input, so every `Email` in the program is valid:
+- **A checked value**, such as an email address, is `opaque`. Its package offers a function that checks the input, so other packages have only valid values:
 
   ```tsootr
-  pub struct Email(Str);
+  export opaque struct Email(Str);
 
   impl Email {
-      pub fn parse(s: Str) -> Option<Email> {
+      fn parse(s: Str) -> Option<Email> {
           guard s.contains('@') else { return none; }
           Email(s)
       }
-      pub fn as_str(self) -> Str { self.0 }
+      fn as_str(self) -> Str { self.0 }
   }
   ```
 
-Another module can't skip the check:
+Another package can't skip the check:
 
-```tsootr compile_fail E1202
-# import ~/users.{Email};
-val e = Email("junk");      // error[E1202]: the field of `Email` is private to module `~/users`
-                            //   help: add `@open` to the struct `Email`, or use a function of `~/users` such as `Email.parse`
+```text
+val e = Email("junk");      // error[E1202]: field `0` of `Email` can't be given here: `Email` is `opaque` outside its package
+                            //   help: use a function of `Email`, such as `Email.parse`
 ```
 
 A newtype can reuse the behaviour of the type it wraps with `@derive(Eq, Ord, Hash, Data)`: an `Email` compares and hashes like the `Str` inside it. A newtype over a [plain](06-memory.md#plain-types) value, such as `UserId(Int)`, can add `Plain`, and is then copied implicitly. `Show`, the text for users, is written by hand. `@derive` is explained in [attributes and `derive`](#attributes-and-derive) below.
@@ -364,7 +369,7 @@ Both are allowed only on structs whose fields have a fixed layout themselves: nu
 ## Design rationale
 
 - **Literal construction + validating functions** instead of constructors: one obvious way to create a value. Invariants live in a normal function that can fail with a typed error.
-- **Private fields by default, `@open` for plain data**: forgetting `pub` is a compile error that names the fix. Forgetting to hide a field would raise no error at all, and once other code reads the field it can't be hidden without breaking that code. The safe default costs one word per field, and `@open` removes even that for structs that are only data.
-- **No `pub` on positional fields**: a tuple whose `.0` is public and `.1` private is hard to read; that struct should name its fields. Tuple structs have one switch, `@open`, and a one-field newtype has one way to be written.
+- **The package is the border**: the modules of one package are written by the same people, who can change both sides at once. Hiding a field from them costs words and protects little. Another package can't be changed in this way, so that is where `readonly` and `opaque` count.
+- **One word for the whole struct**: a struct with public and private fields side by side is hard to read, and its users have to look at each field. `readonly` and `opaque` say it once, for named and positional fields alike.
 - **Explicit derives**: whether a type can be compared, hashed, serialised or copied is visible in its declaration, which matters for API stability.
 - **No inheritance**: shared behaviour goes in traits, shared data in embedded fields (composition).

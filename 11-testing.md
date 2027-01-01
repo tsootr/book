@@ -19,7 +19,7 @@ test "slugify lowercases and joins with dashes" {
 ```
 
 - Test blocks may appear in any file. They are compiled only by `tsootr test`, and they can see the private items of their module.
-- They can also live in `*_test.tsr` files of the same module, or in `tests/` for black-box tests that see only `pub` items.
+- They can also live in `*_test.tsr` files of the same module, or in `tests/` for black-box tests that see only `export` items.
 - A test body is a function `-> () fails Error`, so you can use `try` freely and a returned error fails the test with its context chain.
 - Tests run **in parallel** by default, each in its own task. They have no capabilities unless provided, so isolation is the default: no shared filesystem, network or clock.
 

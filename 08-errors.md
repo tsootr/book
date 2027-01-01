@@ -496,11 +496,11 @@ error: loading configuration
 caused by: config.toml:3:7: expected integer for `port`, found "eighty"
 ```
 
-Library guideline (enforced by the `pub-error-type` lint): public library APIs use **concrete** error types, so callers can match on them. Applications use `Error`.
+Library guideline (enforced by the `export-error-type` lint): public library APIs use **concrete** error types, so callers can match on them. Applications use `Error`.
 
 ### API evolution
 
-Adding an error type to the `fails` clause of a `pub` function is a **breaking change**: callers that handle the errors exhaustively no longer compile. That is intentional, because the caller should have to decide about the new failure. `tsootr semver` flags such changes. To leave room for growth, declare an error enum with `@non_exhaustive`, which forces callers to have an `e => …` arm.
+Adding an error type to the `fails` clause of an `export` function is a **breaking change**: callers that handle the errors exhaustively no longer compile. That is intentional, because the caller should have to decide about the new failure. `tsootr semver` flags such changes. To leave room for growth, declare an error enum with `@non_exhaustive`, which forces callers to have an `e => …` arm.
 
 ## Panics
 

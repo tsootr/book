@@ -86,7 +86,7 @@ fn transfer(mut from: Account, mut to: Account, amount: Money) -> ()
 
 - **Specification for generated code.** A model asked to implement `transfer` gets a precise, machine-checked target. `tsootr context transfer` (*planned*) includes the contracts.
 - **Free test oracles.** Property tests and fuzzers use `requires` to filter inputs and `ensures` to judge outputs ([16](16-contracts.md#contracts-and-testing)), so an AI-written change that breaks a contract fails right away, with clause-level blame.
-- **Checked in debug builds, tests and fuzzing.** Release builds check nothing, and `--contracts=all|pub|none` chooses the checks of the others. Because contracts are pure, removing them never changes behaviour.
+- **Checked in debug builds, tests and fuzzing.** Release builds check nothing, and `--contracts=all|export|none` chooses the checks of the others. Because contracts are pure, removing them never changes behaviour.
 - **Shared specs for fakes.** Contracts on capability trait methods bind both the production implementation and the test fakes ([16](16-contracts.md#contracts-on-trait-methods)).
 
 ## Reviewing a rewrite
@@ -117,7 +117,7 @@ Lints are part of `tsootr check`. Lints have stable names and three levels (`all
 | `panic-on-absence` | warn | `?? panic(…)` outside `main` and tests (*planned*) |
 | `unnamed-literal-arg` | warn | `f(x, true, 3)` with more than 2 parameters: use `f(x, deep: true, limit: 3)` |
 | `lock-across-io` | warn | blocking I/O while holding a `Mutex` (*planned*) |
-| `pub-error-type` | warn | public functions of a library that `fails Error` |
+| `export-error-type` | warn | public functions of a library that `fails Error` |
 | `float-money` | warn | a `Float` field, parameter or column named like an amount (`price`, `amount`, `total`, `balance`, `cost`, `tax`): suggests `Decimal` ([math](https://github.com/tsootr/lang/blob/main/docs/std/math.md#decimal)) (*planned*) |
 | `gpu-unproven-write` | warn | a write in a `@kernel` that the compiler can't prove free of races between GPU threads; checked at run time by `CpuGpu` in tests ([19](19-gpu-programming.md#races-between-gpu-threads)) (*planned*) |
 | `secret-branch` | warn | a value of an `@secret` type used in a condition or as an index: use `std/crypto/ct` ([crypto](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md#constant-time-operations)) (*planned*) |
@@ -125,7 +125,7 @@ Lints are part of `tsootr check`. Lints have stable names and three levels (`all
 | `raw-html` | warn | `Html.raw(…)`: unescaped HTML, to be reviewed (*planned*) |
 | `raw-xml` | warn | `XmlDoc.raw(…)`: unescaped XML, to be reviewed (*planned*) |
 | `shadowed-trait-method` | warn | an inherent method with the same name as a method of a trait the type implements (*planned*) |
-| `missing-docs` | allow (warn for `pub` in libraries) | undocumented public items (*planned*) |
+| `missing-docs` | allow (warn for `export` in libraries) | undocumented public items (*planned*) |
 | `ambiguous-angle` | warn | `f(a < b, c > (d))`, which is read as a call with type arguments (*planned*) |
 
 ## Conventions for AI agents (`AGENTS.md`)
