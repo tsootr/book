@@ -320,7 +320,7 @@ println(pipeline(["ab", "cde"]));
 
 - `send` suspends while the channel is full and fails with `Closed`, which you may ignore with `tx.send(x) catch {}` when the receiver has gone away.
 - `recv` returns `Option<T>` and yields `none` after close once the buffer is drained.
-- `Sender` implements `Copy` (cloning a handle for multi-producer). `Receiver` does not (single consumer). For fan-out, use `channel.broadcast<T>()` or a `WorkQueue<T>`.
+- `Sender` implements `Copy` (cloning a handle for multi-producer). `Receiver` does not (single consumer). For fan-out, use `broadcast<T>()` or a `WorkQueue<T>` of `std/sync`.
 - Dropping the last `Sender` closes the channel.
 - `channel<T>(capacity: 0)` is a rendezvous channel. Every channel has a limit: without one, a producer that is faster than its consumer fills the memory.
 
@@ -383,12 +383,13 @@ fn get_page(cache: SyncSharedPtr<Mutex<Map<Str, Page>>>, url: Str) -> Page fails
 
 | Type | Purpose |
 |---|---|
-| `Mutex<T>` | exclusive access: `lock(fn(mut v) => ...)`, `try_lock`, `lock_timeout(d, ...)` |
+| `Mutex<T>` | exclusive access: `lock(fn(mut v) => ...)`, `try_lock` |
 | `RwLock<T>` | `read(fn(v) => ...)`, `write(fn(mut v) => ...)` |
 | `Atomic<T>` | `Int`, `UInt`, `Bool`: `load`, `store`, `add`, `compare_swap` (sequentially consistent by default) |
 | `Once<T>` / `Lazy<T>` | lazy one-time initialisation |
 | `Semaphore` | limit concurrency: `sem.acquire(fn() => ...)` |
-| `WaitGroup` | rarely needed: scopes already join |
+| `WorkQueue<T>` | work that several tasks share: each item goes to one of them |
+| `broadcast<T>()` | every subscriber receives every value |
 
 A `Mutex.lock` held across a suspension point (I/O inside the closure) produces lint warning `lock-across-io`.
 
