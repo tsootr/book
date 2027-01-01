@@ -48,7 +48,7 @@ Inside a function declared `with Clock`, the name `Clock` denotes the current im
 | [`Log`](https://github.com/tsootr/lang/blob/main/docs/std/log.md) | structured logging, tracing spans | `Logger` (`Logger.from_env()`) | `CaptureLog` (assertable) |
 | [`Stdio`](https://github.com/tsootr/lang/blob/main/docs/std/io.md) | stdin/stdout/stderr (`println` needs it) | `SystemStdio` | `CaptureStdio` |
 | [`Process`](https://github.com/tsootr/lang/blob/main/docs/std/os.md) | signals, exit | `SystemProcess` | none yet |
-| [`Programs`](https://github.com/tsootr/lang/blob/main/docs/std/os.md#other-programs-command-capability-programs) (import it from `std/os`) | starting other programs | `SystemPrograms` | `FakePrograms` |
+| [`Programs`](https://github.com/tsootr/lang/blob/main/docs/std/process.md) (import it from `std/process`) | starting other programs | `SystemPrograms` | `FakePrograms` |
 | [`Metrics`](https://github.com/tsootr/lang/blob/main/docs/std/metrics.md) | counters, gauges, histograms | `PromMetrics` / `OtlpMetrics` | `CaptureMetrics` |
 | [`Gpu`](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md) | GPU devices, memory and kernel launches | `SystemGpu` | `CpuGpu` (runs kernels on the CPU, checks races) |
 
