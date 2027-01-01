@@ -141,7 +141,8 @@ What to notice, and where each part was taught:
 | [`std/image`](https://github.com/tsootr/lang/blob/main/docs/std/image.md) | upload checks, thumbnails, rotation, metadata removal, JPEG/PNG/WebP/AVIF |
 | [`std/compress`](https://github.com/tsootr/lang/blob/main/docs/std/compress.md), [`std/archive`](https://github.com/tsootr/lang/blob/main/docs/std/archive.md) | gzip, zstd, brotli; tar and zip archives with safe extraction |
 | [`std/wire`](https://github.com/tsootr/lang/blob/main/docs/std/wire.md) | binary messages between services and in logs, Protocol Buffers |
-| [`std/encoding`](https://github.com/tsootr/lang/blob/main/docs/std/encoding.md) | base64, hex, URL, CSV |
+| [`std/encoding`](https://github.com/tsootr/lang/blob/main/docs/std/encoding.md) | bytes as text: base64, hex, PEM |
+| [`std/net/url`](https://github.com/tsootr/lang/blob/main/docs/std/url.md) | `Url`, `url"…"` |
 | [`std/math`](https://github.com/tsootr/lang/blob/main/docs/std/math.md) | `Decimal` for money (exact, with rounding modes), `BigInt`, number functions, statistics |
 | [`std/gpu`](https://github.com/tsootr/lang/blob/main/docs/std/gpu.md), [`std/gpu/ops`](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md) | GPU kernels on every vendor and the operations of LLM inference ([19](19-gpu-programming.md)) |
 | [`std/simd`](https://github.com/tsootr/lang/blob/main/docs/std/simd.md) | vector instructions for libraries that process bytes and numbers in bulk ([18](18-writing-libraries.md)) |
@@ -290,7 +291,7 @@ Full API: [std/html](https://github.com/tsootr/lang/blob/main/docs/std/html.md).
 Pages are written as `html"…"` template literals. A template is an ordinary expression of type `Html`, a page is a function, and a component is a function called with tag syntax:
 
 ```tsootr fragment
-import std/encoding.{url};
+import std/net/url;
 import std/html;
 import std/html.{Html};
 

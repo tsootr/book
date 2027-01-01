@@ -260,7 +260,7 @@ export trait TemplateFormat {
 | `sql"…"` | [std/sql](https://github.com/tsootr/lang/blob/main/docs/std/sql.md) | `SqlTemplate` | bound parameters |
 | `html"…"` | [std/html](https://github.com/tsootr/lang/blob/main/docs/std/html.md) | `Html` | values escaped for their position, or component calls |
 | `xml"…"` | [std/xml](https://github.com/tsootr/lang/blob/main/docs/std/xml.md) | `XmlDoc` | values escaped for their position |
-| `url"…"` | [std/encoding](https://github.com/tsootr/lang/blob/main/docs/std/encoding.md#url) | `Url` | percent-encoded parts |
+| `url"…"` | [std/net/url](https://github.com/tsootr/lang/blob/main/docs/std/url.md) | `Url` | percent-encoded parts |
 | `term"…"` | [std/term](https://github.com/tsootr/lang/blob/main/docs/std/term.md#styles-styled-and-term) | `Styled` | styled values keep their style; other values become plain text, with control characters made visible |
 | `re"…"` | [std/regex](https://github.com/tsootr/lang/blob/main/docs/std/regex.md#the-re-literal) | `Regex` | none: the pattern is checked and compiled at compile time |
 | `shell"…"` | [std/process](https://github.com/tsootr/lang/blob/main/docs/std/process.md) | `Command` arguments | separate arguments, never parsed by a shell |
