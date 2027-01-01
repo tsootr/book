@@ -249,7 +249,7 @@ Nothing is automatic: without `@derive(Eq)`, `a == b` is a compile error. That w
 | `Wire` | `wire.encode` / `wire.decode` / `wire.view`, and Protocol Buffers | [std/wire](https://github.com/tsootr/lang/blob/main/docs/std/wire.md) |
 | `Error`, `Problem` | can be used as an error, and as an HTTP error response | [08](08-errors.md#designing-error-types) |
 
-On an enum, `Debug` shows the variant name and its data, without the enum's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for an enum whose variants have no data, and shows the variant name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/lang/blob/main/docs/rules/22-built-in-types.md#how-values-are-shown).
+On an enum, `Debug` shows the variant name and its data, without the enum's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for an enum whose variants have no data, and shows the variant name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#built-in-types--how-values-are-shown).
 
 A derive is checked like hand-written code: deriving `Eq` on a type with a field that can't be compared is an error that names the field.
 

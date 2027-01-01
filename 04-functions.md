@@ -241,7 +241,7 @@ println(total);
 
 Inside a non-escaping closure, assigning to a variable of the enclosing function mutates it, so that variable must be `mut` (see [02 — scoping rules](02-basics.md#scoping-rules)). Variables declared inside the closure are local to it. An escaping closure can't mutate the enclosing function's variables.
 
-A chain of iterators runs the closures of `filter` and `map` later, but still inside the same expression. So they can read the variables around them, and can't change them ([closures in a chain](https://github.com/tsootr/lang/blob/main/docs/rules/04-functions.md#closures-in-a-chain)):
+A chain of iterators runs the closures of `filter` and `map` later, but still inside the same expression. So they can read the variables around them, and can't change them ([closures in a chain](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#functions--closures-in-a-chain)):
 
 ```tsootr
 val temperatures = [14, 17, 15, 19];
@@ -278,7 +278,7 @@ test "a million steps" {
 }
 ```
 
-If something is left to do after the call, as in `n + sum_to(n - 1)`, the compiler says so instead of making an ordinary call. The exact conditions are in the [reference](https://github.com/tsootr/lang/blob/main/docs/rules/04-functions.md#recursion).
+If something is left to do after the call, as in `n + sum_to(n - 1)`, the compiler says so instead of making an ordinary call. The exact conditions are in the [reference](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#functions--recursion).
 
 ## Variadics
 

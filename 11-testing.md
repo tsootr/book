@@ -79,7 +79,7 @@ test group "cart" {
 
 - `test group` nests and namespaces tests ("cart / total sums item prices"). Ordinary functions declared inside act as fixtures.
 - Setup and teardown use normal RAII and `defer`: a fixture returns a value whose `Drop` cleans up.
-- Attributes: `@skip("reason")`, `@only` (a run on CI fails while one is left in), `@slow`, `@integration`, `@timeout(5s)`, `@flaky(retries: 2)` (reported separately so it can't hide). The [reference](https://github.com/tsootr/lang/blob/main/docs/rules/24-tests.md#attributes-of-tests) describes each one.
+- Attributes: `@skip("reason")`, `@only` (a run on CI fails while one is left in), `@slow`, `@integration`, `@timeout(5s)`, `@flaky(retries: 2)` (reported separately so it can't hide). The [reference](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#tests--attributes-of-tests) describes each one.
 
 ## Table tests
 
@@ -206,7 +206,7 @@ test "half of an even number" for (n: Int) in any where n % 2 == 0 {
 
 A call in the test that breaks a `requires` clause leaves the input out as well ([16](16-contracts.md#contracts-and-testing)).
 
-The inputs are the same on every run, so a test that passes keeps passing until the code changes. To look further, run `tsootr test --seed random --cases 10000`; a failure prints the `--seed` that repeats it. `@cases(1000)` gives one test more inputs. The rules are in the [reference](https://github.com/tsootr/lang/blob/main/docs/rules/24-tests.md#property-tests).
+The inputs are the same on every run, so a test that passes keeps passing until the code changes. To look further, run `tsootr test --seed random --cases 10000`; a failure prints the `--seed` that repeats it. `@cases(1000)` gives one test more inputs. The rules are in the [reference](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#tests--property-tests).
 
 ## Checking that behaviour did not change
 

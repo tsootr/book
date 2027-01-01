@@ -436,7 +436,7 @@ There is deliberately no *detached* spawn, that is, no way to start a task that 
 
 - All `std` I/O is non-blocking under the hood. A task waiting on I/O frees its OS thread.
 - A long CPU-bound computation doesn't block other tasks forever: the runtime can pause it at the end of each loop iteration and at the start of each function call, to let other tasks run (this is called *preemption*). Request latency stays bounded.
-- Calls into foreign code marked `@blocking` run on a separate blocking pool (see [calling C](https://github.com/tsootr/lang/blob/main/docs/rules/25-calling-c.md#calls)).
+- Calls into foreign code marked `@blocking` run on a separate blocking pool (see [calling C](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#calling-c--calls)).
 
 ## The runtime model
 

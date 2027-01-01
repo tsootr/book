@@ -363,7 +363,7 @@ pub fn run(cmd: Command) -> () fails Error with Fs, Stdio {
 
 `main` is two lines on purpose. Everything else is in `run`, which takes the parsed command and states its capabilities, so tests call it directly with a fake file system and captured output.
 
-The exit code tells a script what happened, without reading the output ([runtime](https://github.com/tsootr/lang/blob/main/docs/rules/28-runtime.md#the-end-of-a-program)):
+The exit code tells a script what happened, without reading the output ([runtime](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#runtime--the-end-of-a-program)):
 
 | Code | When | Example |
 |---|---|---|
