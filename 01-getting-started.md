@@ -68,7 +68,7 @@ tsootr fmt                # format the code; the format isn't configurable
 tsootr build --release    # build a program without contract checks, in target/release
 ```
 
-Tsootr compiles ahead of time to native code. Debug builds are tuned to compile fast; release builds produce one self-contained executable file (about 1–2 MB for a small HTTP server). Every command is listed in the [CLI reference](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md).
+Tsootr compiles ahead of time to native code. Debug builds are tuned to compile fast; release builds produce one self-contained executable file (about 1–2 MB for a small HTTP server). Every command is listed in the [CLI reference](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#the-tool).
 
 ## A first program
 
@@ -130,6 +130,6 @@ A one-page map of the syntax you will meet in the next chapters:
 
 ## What Tsootr is not
 
-- **Not a systems language.** There are no raw pointers, no inline assembly and no manual allocation. Interop with C exists but stays at the edges (see [calling C](https://github.com/tsootr/lang/blob/main/docs/reference/calling-c.md)).
+- **Not a systems language.** There are no raw pointers, no inline assembly and no manual allocation. Interop with C exists but stays at the edges (see [calling C](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#calling-c)).
 - **No background memory collector.** Memory is freed at a predictable point: when the variable that owns it goes out of scope ([06](06-memory.md)).
 - **Not "clever".** There is no inheritance, no function overloading, no implicit conversions, no exceptions and no user-defined operators beyond a fixed set of traits. When there are two ways to write something, the formatter or the linter picks one.

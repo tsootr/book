@@ -8,7 +8,7 @@ Tsootr's concurrency model fits in one sentence: **lightweight tasks, spawned in
 - **Race-free.** Values can't be aliased ([chapter 6](06-memory.md)), and the compiler checks every capture, so data races are compile errors.
 
 
-> The exact rules of this chapter are in the reference: [concurrency](https://github.com/tsootr/lang/blob/main/docs/reference/tasks.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
+> The exact rules of this chapter are in the reference: [concurrency](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#tasks). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Tasks and scopes
 

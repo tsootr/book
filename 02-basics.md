@@ -3,7 +3,7 @@
 Every program is made of the same small pieces: values such as numbers and text, names given to them, and statements that do something with them. This chapter covers those pieces: how a source file is laid out, how statements end, how to name values with `val` and `mut`, the built-in number, text and truth types, and how to convert between them. After it, you can read and write the simple statements that every later chapter builds on.
 
 
-> The exact rules of this chapter are in the reference: [names and bindings](https://github.com/tsootr/lang/blob/main/docs/reference/names.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
+> The exact rules of this chapter are in the reference: [names and bindings](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#names). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Source files
 

@@ -3,7 +3,7 @@
 Different types often share an ability: a user and an order can both be printed, compared or turned into JSON. A *trait* names such an ability, as a set of methods, and each type says how it provides them. *Generics* then let you write one function that works for every type with a given ability, instead of one copy per type. This chapter shows how to declare and implement traits, how to write and constrain generic functions and types, how to use a trait as a type, so that the implementation is chosen at run time, and which standard traits every type can have.
 
 
-> The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/traits.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
+> The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#traits). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Traits
 
@@ -318,7 +318,7 @@ Each pair `(Trait, Type)` has at most one implementation in a whole program. **O
 
 ## Standard traits
 
-Each trait has a complete, commented example in [`examples/traits/`](https://github.com/tsootr/examples/blob/main/README.md#standard-traits). The methods each trait requires are listed in [built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md#core-traits).
+Each trait has a complete, commented example in [`examples/traits/`](https://github.com/tsootr/examples/blob/main/README.md#standard-traits). The methods each trait requires are listed in [built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/L0104.md).
 
 | Trait | Purpose | Derivable | Example |
 |---|---|---|---|
@@ -374,7 +374,7 @@ println("Hello World".slugify());
 
 ## Design rationale
 
-- **Angle brackets for generics** (`List<Int>`, as in C++, Rust, Java, C#, TypeScript, Swift and Kotlin) are what most developers, and most of the code LLMs learned from, expect. Square brackets were considered (as in Go, Scala and Mojo) but rejected: Tsootr already uses `[]` for list and map literals, indexing, capture lists and arrays, so `req.json[User]()` would read like indexing. The usual `<>` parsing problems are solved without a turbofish: comparisons don't chain, explicit type arguments in expressions are rare, and a deterministic lookahead rule (as in C#) handles the rest (see [Grammar](https://github.com/tsootr/lang/blob/main/docs/reference/grammar.md#two-meanings)).
+- **Angle brackets for generics** (`List<Int>`, as in C++, Rust, Java, C#, TypeScript, Swift and Kotlin) are what most developers, and most of the code LLMs learned from, expect. Square brackets were considered (as in Go, Scala and Mojo) but rejected: Tsootr already uses `[]` for list and map literals, indexing, capture lists and arrays, so `req.json[User]()` would read like indexing. The usual `<>` parsing problems are solved without a turbofish: comparisons don't chain, explicit type arguments in expressions are rare, and a deterministic lookahead rule (as in C#) handles the rest (see [Grammar](https://github.com/tsootr/lang/blob/main/docs/reference/L0094.md)).
 - **Explicit `impl`**, rather than Go's structural interfaces, means renaming a method cannot silently stop a type from satisfying an interface. It also tells tools exactly which types implement what.
 - **Small generic system**: enough for collections, generic algorithms and typed APIs. It stops before the features that make type-level code hard to read and slow to compile.
 - **No word for dynamic dispatch.** Rust writes `dyn Shape` and Swift `any Shape`, and both added the word after starting without it: it shows the cost, and it separates the type from the bound. Tsootr leaves it out. The type says the same thing without it, since a bound is always written `<T: Shape>`, and the two mistakes that the word prevents are errors here: calling a method that needs one known type, and writing an `impl` for the trait. What is lost is a visible sign of the allocation and of the call through a table.

@@ -275,7 +275,7 @@ test "scale_add matches the CPU version" for (xs: List<Float32>) in any {
 }
 ```
 
-`CpuGpu` runs every thread on the CPU, in a fixed, reproducible order, with every bounds check and race check active. It emulates subgroups of a chosen size (`CpuGpu.new(subgroup: 32)`), so code that assumes one size is caught by running the tests with another. `tsootr test --gpu=all` runs the same tests again on each real GPU backend of the machine ([CLI](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md#flags)).
+`CpuGpu` runs every thread on the CPU, in a fixed, reproducible order, with every bounds check and race check active. It emulates subgroups of a chosen size (`CpuGpu.new(subgroup: 32)`), so code that assumes one size is caught by running the tests with another. `tsootr test --gpu=all` runs the same tests again on each real GPU backend of the machine ([CLI](https://github.com/tsootr/lang/blob/main/docs/reference/L0112.md)).
 
 ## Targets
 

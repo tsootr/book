@@ -3,7 +3,7 @@
 Programs model things: a user, an order, the result of a payment. Tsootr has two ways to define such data. A **struct** groups several values that all exist together: a user has an id *and* an email *and* a name. An **enum** is one of several alternatives: a payment is *either* approved *or* declined with a reason. This chapter shows how to declare, build and read both, how to attach methods to them with `impl`, and how attributes such as `@derive` give them standard behaviour. Behaviour shared by many types comes later, with [traits](09-traits-and-generics.md).
 
 
-> The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/types.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
+> The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#types). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Structs
 
@@ -74,7 +74,7 @@ pub struct Point {
 }
 ```
 
-The exact rules are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/types.md#structs).
+The exact rules are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/L0024.md).
 
 ### Field access and mutation
 

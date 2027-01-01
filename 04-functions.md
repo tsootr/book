@@ -3,7 +3,7 @@
 A function gives a name to a piece of work, so it can be reused, tested and understood on its own. In Tsootr a function's signature tells you everything a caller needs: what it takes, what it returns, how it can fail and which side effects it has. This chapter shows how to declare and call functions, how arguments are passed, named and given defaults, how to write *closures* (functions without a name, written inside an expression), and how a parameter can take a value known at compile time.
 
 
-> The exact rules of this chapter are in the reference: [functions](https://github.com/tsootr/lang/blob/main/docs/reference/functions.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
+> The exact rules of this chapter are in the reference: [functions](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#functions). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Declaration
 

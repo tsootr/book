@@ -26,7 +26,7 @@ Contracts serve three readers at once:
 - **AI assistants**: they give a model a specification to implement against and a check that tells it when it got the code wrong.
 
 
-> The exact rules of this chapter are in the reference: [contracts](https://github.com/tsootr/lang/blob/main/docs/reference/contracts.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
+> The exact rules of this chapter are in the reference: [contracts](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#contracts). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
 
 ## Declaring contracts
 

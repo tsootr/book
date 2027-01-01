@@ -486,7 +486,7 @@ $ tsootr build --release
 $ cp target/release/logstat ~/.local/bin/
 ```
 
-The program is one file with no dependencies, so copying it is the whole installation. To build it for other systems, add `--target`: `linux-arm64`, `macos-arm64`, `windows-x64` ([CLI](https://github.com/tsootr/lang/blob/main/docs/reference/tool.md)).
+The program is one file with no dependencies, so copying it is the whole installation. To build it for other systems, add `--target`: `linux-arm64`, `macos-arm64`, `windows-x64` ([CLI](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#the-tool)).
 
 ## Where to go next
 
