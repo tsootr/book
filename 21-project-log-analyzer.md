@@ -73,7 +73,7 @@ The same log has other lines too (`"msg":"listening"`, `"msg":"migration applied
 ```tsootr file=src/logs/request.tsr
 /// One request, read from one line of an access log.
 @derive(Copy, Eq, Debug)
-export struct Request {
+export(package) struct Request {
     method: Str,
     path: Str,
     status: Int,
@@ -93,7 +93,7 @@ struct Line {
 }
 
 /// The request a log line records, or `none` for any other line.
-export fn parse_line(line: Str) -> Option<Request> {
+export(package) fn parse_line(line: Str) -> Option<Request> {
     val l = json.decode<Line>(line) catch { _ => return none };
     guard l.msg == "request" else { return none; }
     Request { method: l.method, path: l.path, status: l.status, duration_ms: l.duration_ms }
@@ -126,13 +126,13 @@ The sample lines are raw strings, `r"""…"""`: braces and quotes are written as
 
 ```tsootr file=src/logs/request.tsr
 /// The requests found in the inputs, and how many lines weren't requests.
-export struct Requests {
+export(package) struct Requests {
     items: List<Request>,
     skipped: Int,
 }
 
 impl Requests {
-    helper fn add(mut self, line: Str) -> () {
+    fn add(mut self, line: Str) -> () {
         if parse_line(line) is some(r) {
             self.items.push(r);
         } else if !line.trim().is_empty() {
@@ -143,7 +143,7 @@ impl Requests {
 
 /// Reads every file in order, or standard input when `files` is empty.
 /// Lines are read one at a time, so a file never has to fit in memory as text.
-export fn read(files: List<Path>) -> Requests fails FsError, IoError, Utf8Error with Fs, Stdio {
+export(package) fn read(files: List<Path>) -> Requests fails FsError, IoError, Utf8Error with Fs, Stdio {
     mut out = Requests { items: [], skipped: 0 };
     if files.is_empty() {
         mut input = io.stdin();
@@ -190,7 +190,7 @@ test "without files, standard input is read" {
 ```tsootr file=src/report/report.tsr
 /// The numbers `logstat summary` prints.
 @derive(Data, Eq, Debug)
-export struct Summary {
+export(package) struct Summary {
     requests: Int,
     /// Requests answered with a `5xx` status: the service failed.
     errors: Int,
@@ -206,7 +206,7 @@ impl Summary {
     fn error_rate(self) -> Float => 100.0 * Float(self.errors) / Float(self.requests);
 }
 
-export fn summarize(reqs: List<Request>) -> Summary fails stats.EmptyInput {
+export(package) fn summarize(reqs: List<Request>) -> Summary fails stats.EmptyInput {
     val times = reqs.map(fn(r) => r.duration_ms);
     mut by_class: Map<Str, Int> = ["2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0];
     for r in reqs {
@@ -234,7 +234,7 @@ The busiest paths:
 
 ```tsootr file=src/report/report.tsr
 /// The `limit` paths with the most requests, the busiest first.
-export fn top_paths(reqs: List<Request>, limit: Int) -> List<PathStats> {
+export(package) fn top_paths(reqs: List<Request>, limit: Int) -> List<PathStats> {
     mut rows: List<PathStats> = [];
     for (path, group) in reqs.group_by(fn(r) => r.path) {
         rows.push(PathStats {
@@ -262,7 +262,7 @@ The commands are an enum, and each command's options are a struct. `@derive(Cli)
 /// logstat: summaries of the access logs of a Tsootr web service.
 @derive(Cli, Eq, Debug)
 @cli(version: "0.1.0")
-export enum Command {
+export(package) enum Command {
     /// Requests, errors and response times.
     Summary(Input),
     /// The paths with the most requests.
@@ -273,7 +273,7 @@ export enum Command {
 
 /// The options every command takes.
 @derive(Cli, Eq, Debug)
-export opaque struct Input {
+export(package) struct Input {
     /// Log files to read; standard input when none is given.
     @cli(positional) files: List<Path> = [],
     /// Only requests whose path starts with this.
@@ -283,10 +283,10 @@ export opaque struct Input {
 }
 
 @derive(Eq, Debug)
-export enum Format { Table, Json }
+export(package) enum Format { Table, Json }
 
 @derive(Cli, Eq, Debug)
-export opaque struct TopArgs {
+export(package) struct TopArgs {
     @cli(flatten) input: Input,
     /// How many paths to show.
     @cli(short: 'n') limit: Int = 10,
@@ -332,7 +332,7 @@ fn main() -> () fails Error {
 
 /// Runs one command. `main` only parses the command line, so tests can
 /// call `run` with the capabilities they choose.
-export fn run(cmd: Command) -> () fails Error with Fs, Stdio {
+export(package) fn run(cmd: Command) -> () fails Error with Fs, Stdio {
     match cmd {
         .Summary(input) => {
             val reqs = try load(input);
@@ -388,7 +388,7 @@ exit code 2
 
 ```tsootr file=src/main.tsr
 /// The summary, or an error when more than `max_errors` percent of the requests failed.
-export fn check(reqs: Requests, max_errors: Float) -> Summary fails ReportError {
+export(package) fn check(reqs: Requests, max_errors: Float) -> Summary fails ReportError {
     val summary = try summarize(reqs);
     guard summary.error_rate() <= max_errors else {
         fail .TooManyErrors(rate: summary.error_rate(), max: max_errors);
@@ -402,7 +402,7 @@ A deployment script can now stop a rollout when the new version fails too often:
 ## Output for people and for programs
 
 ```tsootr file=src/report/print.tsr
-export fn print_summary(s: Summary, skipped: Int) -> () with Stdio {
+export(package) fn print_summary(s: Summary, skipped: Int) -> () with Stdio {
     val errors = "{s.errors} ({s.error_rate():.1} %)";
     term.println(term"requests  {s.requests}");
     term.println(term"errors    {if s.errors == 0 { errors.green() } else { errors.red() }}");
@@ -413,7 +413,7 @@ export fn print_summary(s: Summary, skipped: Int) -> () with Stdio {
     }
 }
 
-export fn print_top(rows: List<PathStats>) -> () with Stdio {
+export(package) fn print_top(rows: List<PathStats>) -> () with Stdio {
     mut t = Table.new(["Path", "Requests", "Errors", "p95 ms"])
         .align(1, .Right).align(2, .Right).align(3, .Right)
         .max_width(0, 60);

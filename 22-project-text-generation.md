@@ -84,7 +84,7 @@ A model is a list of *layers* with the same structure, plus a table that turns t
 
 ```tsootr file=src/model/model.tsr
 /// The weights of one layer. Matrices are compressed, one output per row.
-export struct Layer {
+export(package) struct Layer {
     attn_norm: Tensor<Float32>,
     wq: QTensor,
     wk: QTensor,
@@ -97,7 +97,7 @@ export struct Layer {
 }
 
 /// A model whose weights are on the GPU.
-export struct Model {
+export(package) struct Model {
     device: Device,
     config: ModelConfig,
     embed: QTensor,
@@ -152,7 +152,7 @@ impl Weights {
 /// `tokens` are split evenly between `seqs`: either one sequence with all
 /// the tokens of its prompt, or several sequences with one new token each.
 /// Their keys and values are added to `cache`.
-export fn forward(m: Model, q: Queue, mut cache: KvCache, tokens: List<Int32>, seqs: List<SeqId>) -> Tensor<Float32> fails GpuError {
+export(package) fn forward(m: Model, q: Queue, mut cache: KvCache, tokens: List<Int32>, seqs: List<SeqId>) -> Tensor<Float32> fails GpuError {
     val per_seq = tokens.len() / seqs.len();
     // Each sequence continues where its cached tokens end.
     mut positions: List<Int32> = [];
@@ -248,7 +248,7 @@ request task ──Job──►┘          (owns the GPU, the      └──Pie
 
 ```tsootr file=src/gen/generator.tsr
 /// One request for text, sent by an HTTP handler to the generator.
-export struct Job {
+export(package) struct Job {
     prompt: Bytes,
     max_tokens: Int,
     sampling: Sampling,
@@ -269,7 +269,7 @@ The generator's loop:
 /// Generates the jobs that arrive on `inbox`, several at a time, until the
 /// channel is closed. It is the only code that uses the GPU, so it decides
 /// alone how its memory is shared.
-export fn run_generator(model: Model, inbox: Receiver<Job>, limits: Limits) -> () fails GpuError {
+export(package) fn run_generator(model: Model, inbox: Receiver<Job>, limits: Limits) -> () fails GpuError {
     val q = model.device.queue();
     mut cache = try model.new_cache(limits.cache_tokens);
     mut waiting: List<Job> = [];

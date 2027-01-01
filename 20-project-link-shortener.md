@@ -88,7 +88,7 @@ The same table as a Tsootr type:
 ```tsootr file=src/links/link.tsr
 /// A short link: `GET /{code}` redirects to `url`.
 @derive(Data, Row, Eq, Debug)
-export struct Link {
+export(package) struct Link {
     code: Str,
     url: Str,
     created_at: Time,
@@ -97,7 +97,7 @@ export struct Link {
 
 /// The body of `POST /api/links`. Without a `code`, one is chosen at random.
 @derive(Data, Debug)
-export struct NewLink {
+export(package) struct NewLink {
     url: Str,
     code: Option<Str> = none,
 }
@@ -111,7 +111,7 @@ Then every way a request about links can fail, as one error type:
 /// Everything that can go wrong with a link. `Problem` turns each variant
 /// into a JSON error response with its status.
 @derive(Error, Problem, Debug)
-export enum LinkError {
+export(package) enum LinkError {
     @{ status: 404, msg: "no link with code {code}" }
     NotFound(code: Str),
 
@@ -140,7 +140,7 @@ Input from clients is checked before anything is stored. Two functions in `link.
 val RESERVED = ["api", "health"];
 
 /// Only absolute `http` and `https` links can be shortened.
-export fn check_url(url: Str) -> () fails LinkError {
+export(package) fn check_url(url: Str) -> () fails LinkError {
     guard url.len() <= 2048 else { fail .Invalid(reason: "a link has at most 2048 characters"); }
     val parsed = Url.parse(url) catch { _ => fail .Invalid(reason: "not a valid URL") };
     guard parsed.scheme() == "http" || parsed.scheme() == "https" else {
@@ -149,7 +149,7 @@ export fn check_url(url: Str) -> () fails LinkError {
 }
 
 /// A code chosen by the client: 4 to 32 letters, digits, `-` or `_`.
-export fn check_code(code: Str) -> () fails LinkError {
+export(package) fn check_code(code: Str) -> () fails LinkError {
     guard code.len() >= 4 && code.len() <= 32 else {
         fail .Invalid(reason: "a code has 4 to 32 characters");
     }
@@ -171,7 +171,7 @@ The code that creates links shouldn't depend on which database holds them. It as
 ```tsootr file=src/links/store.tsr
 /// Where links are kept. Code that reads or writes links asks for this
 /// capability; `main` provides `SqlLinks`, and tests can provide another.
-export capability trait LinkStore {
+export(package) capability trait LinkStore {
     fn insert(self, code: Str, url: Str, at: Time) -> Link fails LinkError;
     fn get(self, code: Str) -> Link fails LinkError;
     /// Counts one visit and returns the link's URL.
@@ -186,7 +186,7 @@ The implementation on SQL:
 
 ```tsootr file=src/links/store.tsr
 /// The links in an SQL database.
-export opaque struct SqlLinks { db: Db }
+export(package) struct SqlLinks { db: Db }
 
 impl SqlLinks {
     /// Applies the pending migrations, then uses the database.
@@ -240,7 +240,7 @@ val ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 /// A random code of 7 characters. With 56 possible characters there are
 /// 56⁷, about 1.7 million million, different codes.
-export fn random_code() -> Str with Rand {
+export(package) fn random_code() -> Str with Rand {
     val chars: List<Char> = ALPHABET.chars().collect();
     mut code = "";
     for _ in 0..7 {
@@ -256,7 +256,7 @@ Creating a link puts the pieces together:
 
 ```tsootr file=src/links/create.tsr
 /// Checks `new` and stores it, under its own code or a random one.
-export fn create(new: NewLink) -> Link fails LinkError with LinkStore, Clock, Rand {
+export(package) fn create(new: NewLink) -> Link fails LinkError with LinkStore, Clock, Rand {
     try check_url(new.url);
     if new.code is some(code) {
         try check_code(code);
@@ -325,7 +325,7 @@ The file has five more tests: a code used twice, visit counting, the shape of ra
 `~/web` maps requests to the functions of `~/links`:
 
 ```tsootr file=src/web/routes.tsr
-export fn routes(cfg: WebConfig) -> Router with LinkStore, Clock, Rand {
+export(package) fn routes(cfg: WebConfig) -> Router with LinkStore, Clock, Rand {
     Router.new()
         .get("/health", fn(_) => "ok")
         .get("/:code", follow)
