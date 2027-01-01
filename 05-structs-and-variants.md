@@ -1,6 +1,6 @@
-# 5. Structs, enums and tuples
+# 5. Structs, variants and tuples
 
-Programs model things: a user, an order, the result of a payment. Tsootr has two ways to define such data. A **struct** groups several values that all exist together: a user has an id *and* an email *and* a name. An **enum** is one of several alternatives: a payment is *either* approved *or* declined with a reason. This chapter shows how to declare, build and read both, how to attach methods to them with `impl`, and how attributes such as `@derive` give them standard behaviour. Behaviour shared by many types comes later, with [traits](09-traits-and-generics.md).
+Programs model things: a user, an order, the result of a payment. Tsootr has two ways to define such data. A **struct** groups several values that all exist together: a user has an id *and* an email *and* a name. A **variant** is one of several alternatives: a payment is *either* approved *or* declined with a reason. This chapter shows how to declare, build and read both, how to attach methods to them with `impl`, and how attributes such as `@derive` give them standard behaviour. Behaviour shared by many types comes later, with [traits](09-traits-and-generics.md).
 
 
 > The exact rules of this chapter are in the reference: [types](https://github.com/tsootr/lang/blob/main/docs/reference/README.md#types). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
@@ -17,7 +17,7 @@ export readonly struct User {
 }
 ```
 
-Fields are separated by commas, with an optional trailing comma (`struct Point { x: Float, y: Float }`). The same rule applies to enum variants. A field has no visibility of its own: whoever can see the struct can use its fields. A struct without `export` can't be named outside its module at all. The word `readonly` limits what other packages can do, as [below](#field-visibility). Visibility is covered in [10](10-modules-and-packages.md#visibility).
+Fields are separated by commas, with an optional trailing comma (`struct Point { x: Float, y: Float }`). The same rule applies to variant cases. A field has no visibility of its own: whoever can see the struct can use its fields. A struct without `export` can't be named outside its module at all. The word `readonly` limits what other packages can do, as [below](#field-visibility). Visibility is covered in [10](10-modules-and-packages.md#visibility).
 
 ### Construction
 
@@ -153,12 +153,12 @@ val sky = Rgb(135, 206, 235);
 val Rgb(red, _, blue) = sky;             // or `sky.0` and `sky.2`
 ```
 
-## Enums (sum types)
+## Variants (sum types)
 
-An enum value is exactly one of its variants. A variant may carry data.
+A variant value is exactly one of its cases. A case may carry data.
 
 ```tsootr
-enum Shape {
+variant Shape {
     Circle(radius: Float),
     Rect(w: Float, h: Float),
     Point,
@@ -168,21 +168,21 @@ val s = Shape.Circle(radius: 2.0);
 val t: Shape = .Rect(w: 1.0, h: 3.0);    // leading-dot form when the type is known
 ```
 
-- Variant payloads use named fields (preferred) or positional fields (`Num(Float)`).
-- Enums are matched exhaustively ([03](03-control-flow.md#match)).
-- Enums whose variants carry no data can give each variant an integer value. The `@repr(Int)` line above the enum (an *attribute*, explained in the next section) says that the enum is stored as an integer:
+- Case payloads use named fields (preferred) or positional fields (`Num(Float)`).
+- Variants are matched exhaustively ([03](03-control-flow.md#match)).
+- Variants whose cases carry no data can give each case an integer value. The `@repr(Int)` line above the variant (an *attribute*, explained in the next section) says that the variant is stored as an integer:
 
 ```tsootr
 @repr(Int)
-enum Priority { Low = 1, Medium = 5, High = 10 }
+variant Priority { Low = 1, Medium = 5, High = 10 }
 ```
 
-### Recursive enums
+### Recursive variants
 
 Recursive types need indirection through `SinglePtr` ([06](06-memory.md#singleptrt-a-single-owner-on-the-heap)):
 
 ```tsootr
-enum Json {
+variant Json {
     Null,
     Bool(Bool),
     Num(Float),
@@ -191,16 +191,16 @@ enum Json {
     Object(Map<Str, Json>),
 }
 
-enum Expr {
+variant Expr {
     Lit(Float),
     Neg(SinglePtr<Expr>),
     Bin(op: Op, lhs: SinglePtr<Expr>, rhs: SinglePtr<Expr>),
 }
 ```
 
-### Built-in enums
+### Built-in variants
 
-`Option<T>` (`some(x)` or `none`) represents absence. There is no `T?` shorthand: the type is always spelled out. `Result<T, E>` is an ordinary enum for storing failures as values. Functions declare failure with a `fails` clause instead (see [08](08-errors.md)).
+`Option<T>` (`some(x)` or `none`) represents absence. There is no `T?` shorthand: the type is always spelled out. `Result<T, E>` is an ordinary variant for storing failures as values. Functions declare failure with a `fails` clause instead (see [08](08-errors.md)).
 
 ## Attributes and `derive`
 
@@ -209,8 +209,8 @@ enum Expr {
 An **attribute** is a note written on the line just above a declaration, starting with `@`. It gives the compiler (or a library) extra instructions about that declaration, without changing how the declaration itself reads:
 
 ```tsootr
-@repr(Int)                          // store this enum as an integer
-enum Level { Low = 1, High = 10 }
+@repr(Int)                          // store this variant as an integer
+variant Level { Low = 1, High = 10 }
 
 @deprecated("use `find_by_email`")  // warn every caller
 fn find_user(email: Str) -> Option<User> { none }
@@ -254,7 +254,7 @@ Nothing is automatic: without `@derive(Eq)`, `a == b` is a compile error. That w
 | `Wire` | `wire.encode` / `wire.decode` / `wire.view`, and Protocol Buffers | [std/wire](https://github.com/tsootr/lang/blob/main/docs/std/wire.md) |
 | `Error`, `Problem` | can be used as an error, and as an HTTP error response | [08](08-errors.md#designing-error-types) |
 
-On an enum, `Debug` shows the variant name and its data, without the enum's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for an enum whose variants have no data, and shows the variant name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#built-in-types--how-values-are-shown).
+On a variant, `Debug` shows the case name and its data, without the variant's name: `Circle(radius: 2.0)`, `Some(Point { x: 1, y: 2 })`. `Show` can be derived only for a variant whose cases have no data, and shows the case name (`Red`); other types write their `Show` by hand, because text for users needs choices that a derive can't make. The exact rules are in [how values are shown](https://github.com/tsootr/lang/blob/main/docs/rules/README.md#built-in-types--how-values-are-shown).
 
 A derive is checked like hand-written code: deriving `Eq` on a type with a field that can't be compared is an error that names the field.
 
@@ -273,11 +273,11 @@ The block is exactly the same as writing the attributes one by one: `@{ inline, 
 - `name: value` gives it one value (`deprecated: "use X"`);
 - `name: (a, b: c)` gives it several values, as in `@name(a, b: c)`.
 
-Blocks are most useful on enum variants. Some derives need a value for each variant, such as an error message. Each variant gets its own block, on the line above it:
+Blocks are most useful on variant cases. Some derives need a value for each case, such as an error message. Each case gets its own block, on the line above it:
 
 ```tsootr
 @derive(Error, Debug)
-enum LoginError {
+variant LoginError {
     @{ msg: "no user named {name}" }
     UnknownUser(name: Str),
 
@@ -286,7 +286,7 @@ enum LoginError {
 }
 ```
 
-The data (`name`) differs in each error value, while the attributes (`msg`) are the same for every value of the variant. Each derive defines the attributes it reads: see [designing error types](08-errors.md#data-and-attributes) for the error derives, and [15](15-metaprogramming.md#attributes) for how a derive declares its own.
+The data (`name`) differs in each error value, while the attributes (`msg`) are the same for every value of the case. Each derive defines the attributes it reads: see [designing error types](08-errors.md#data-and-attributes) for the error derives, and [15](15-metaprogramming.md#attributes) for how a derive declares its own.
 
 ## Methods with `impl`
 
@@ -355,7 +355,7 @@ val digest: [UInt8; 32] = sha256(data).to_bytes().array(0);
 
 ## Memory layout
 
-Field order and padding are chosen by the compiler (fields may be reordered to reduce size). Enums use the smallest discriminant that fits, and niches are used where possible (`Option<SinglePtr<T>>` is the size of one pointer internally). User code never observes addresses.
+Field order and padding are chosen by the compiler (fields may be reordered to reduce size). Variants use the smallest discriminant that fits, and niches are used where possible (`Option<SinglePtr<T>>` is the size of one pointer internally). User code never observes addresses.
 
 Two attributes fix the layout of a struct, for data whose bytes are defined by something else (a file format, GPU memory, the operating system):
 

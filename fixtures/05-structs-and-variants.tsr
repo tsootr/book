@@ -1,11 +1,11 @@
-// Fixture for docs/book/05-structs-and-enums.md: types and functions the examples use
+// Fixture for docs/book/05-structs-and-variants.md: types and functions the examples use
 // without declaring them. See
 // https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled. `User`, `UserId`
 // and `Shape` are declared on the page.
 
-export enum Role { Admin, Member }
+export variant Role { Admin, Member }
 
-enum Op { Add, Sub, Mul, Div }
+variant Op { Add, Sub, Mul, Div }
 
 impl UserId {
     fn generate() -> UserId => UserId(1);

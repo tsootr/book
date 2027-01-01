@@ -86,7 +86,7 @@ The `else` block of `guard` must leave the current block, by `return`, `fail`, `
 `match` compares a value against patterns. It must be **exhaustive**: the compiler rejects a missing case and names it.
 
 ```tsootr
-enum Payment {
+variant Payment {
     Card(last4: Str, brand: Brand),
     Transfer(iban: Str),
     Cash,
@@ -101,7 +101,7 @@ fn describe(p: Payment) -> Str {
 }
 ```
 
-- Variant names in patterns resolve against the scrutinee's type, so there is no `Payment.` prefix.
+- Case names in patterns resolve against the scrutinee's type, so there is no `Payment.` prefix.
 - Arms are separated by commas. An arm body is a single expression or a `{ block }`, and the comma is optional after a block.
 - There is no fallthrough.
 
@@ -113,7 +113,7 @@ fn describe(p: Payment) -> Str {
 | Range | `1..=9`, `'a'..='z'` |
 | Binding | `x` |
 | Wildcard | `_` |
-| Variant | `Card(last4, _)`, `Card(brand: .Visa, ..)` |
+| Case | `Card(last4, _)`, `Card(brand: .Visa, ..)` |
 | Struct | `User { name, age: 18..=25, .. }` |
 | Tuple | `(0, y)` |
 | List | `[]`, `[first, ..]`, `[.., last]`, `[a, b]` |
@@ -398,6 +398,6 @@ See [06 — Memory](06-memory.md#defer). They run on any exit from the enclosing
 ## Design rationale
 
 - **Expressions instead of a ternary operator**: one construct (`if`) instead of two.
-- **Exhaustive `match` with resolution by type**: adding a variant to an enum turns every place that needs updating into a compile error. That is ideal for refactoring, both by humans and by AI agents.
+- **Exhaustive `match` with resolution by type**: adding a case to a variant turns every place that needs updating into a compile error. That is ideal for refactoring, both by humans and by AI agents.
 - **`guard`** (from Swift) keeps validation-heavy handler code flat.
 - **No C-style `for(;;)`**: ranges and iterators cover every case, and they don't have off-by-one-prone mutable indices.

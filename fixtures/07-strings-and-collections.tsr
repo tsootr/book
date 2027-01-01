@@ -6,7 +6,7 @@ struct Row { id: Int, name: Str }
 struct Item { sku: Str, qty: Int }
 
 @derive(Plain, Eq, Hash, Debug)
-enum Status { Open, Paid }
+variant Status { Open, Paid }
 
 @derive(Copy)
 struct Order { amount: Int, status: Status }

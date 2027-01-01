@@ -29,7 +29,7 @@ fn cart() -> Cart => Cart.with_items([Item.apple()]);
 
 // The port parser of chapter 08
 @derive(Error, Debug, Eq)
-enum ParseError {
+variant ParseError {
     @{ msg: "empty port" }               Empty,
     @{ msg: "bad digit {char} at {at}" } BadDigit(at: Int, char: Char),
     @{ msg: "port above 65535" }         Overflow,
@@ -48,7 +48,7 @@ fn parse_port(s: Str) -> Int fails ParseError {
 // Tokens that expire
 struct Token { user_id: Int, expires: Time }
 @derive(Error, Debug)
-enum TokenError { @{ msg: "token expired" } Expired }
+variant TokenError { @{ msg: "token expired" } Expired }
 fn issue_token(user_id: Int, ttl: Duration) -> Token with Clock =>
     Token { user_id, expires: Time.now() + ttl };
 fn verify(t: Token) -> Int fails TokenError with Clock {
@@ -66,9 +66,9 @@ fn fetch_rate(currency: Str) -> Float fails http.Error with Net, Clock {
 struct CardToken(Str);
 struct ChargeId(Str);
 @derive(Error, Debug)
-enum PaymentError { @{ msg: "card declined" } Declined }
+variant PaymentError { @{ msg: "card declined" } Declined }
 @derive(Error, Debug)
-enum CheckoutError {
+variant CheckoutError {
     @{ msg: "payment declined" }               PaymentDeclined,
 }
 capability trait OrderRepo {

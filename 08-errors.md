@@ -24,7 +24,7 @@ println(name);
 // Output: Ada
 ```
 
-- `Option<T>` is an ordinary enum with `some(T)` and `none`. There is no `T?` shorthand: the type is always written out, so absence is visible in every signature.
+- `Option<T>` is an ordinary variant with `some(T)` and `none`. There is no `T?` shorthand: the type is always written out, so absence is visible in every signature.
 - A plain `T` converts to `Option<T>` implicitly at a typed position: `val x: Option<Int> = 5;`, or `return user;` in a function returning `Option<User>`. Only `none` is written explicitly.
 - `?.` propagates absence: `a?.b?.c` is `none` if any link is `none`.
 - Methods: `map`, `and_then`, `filter`, `map_or`, `is_some`, `is_none`, `ok_or(err)` (converts to `Result<T, E>`).
@@ -70,7 +70,7 @@ A function that can fail declares its error types in a **`fails` clause**, next 
 
 ```tsootr
 @derive(Copy, Error, Debug)
-enum ParseError {
+variant ParseError {
     @{ msg: "empty port" }               Empty,
     @{ msg: "bad digit {char} at {at}" } BadDigit(at: Int, char: Char),
     @{ msg: "port above 65535" }         Overflow,
@@ -166,7 +166,7 @@ val user = repo.find(id) catch {
 };
 ```
 
-When the error set has several types, arms match by **type** or **variant**. A variant name is qualified only when it would be ambiguous:
+When the error set has several types, arms match by **type** or **case**. A case name is qualified only when it would be ambiguous:
 
 ```tsootr
 # mut account = Account { id: AccountId(1), balance: 10 };
@@ -181,7 +181,7 @@ The `catch` arms must be exhaustive over the error set. `e => …` catches every
 
 ### Errors as values: `Result<T, E>`
 
-Sometimes a failure must be stored or passed around instead of handled immediately, for example collected in a list or sent through a channel. The prelude enum `Result<T, E>` (`ok(T)`, `err(E)`) serves that purpose:
+Sometimes a failure must be stored or passed around instead of handled immediately, for example collected in a list or sent through a channel. The prelude variant `Result<T, E>` (`ok(T)`, `err(E)`) serves that purpose:
 
 ```tsootr
 # val inputs = ["80", "8x"];
@@ -225,7 +225,7 @@ A function can return an optional value and also fail: `fn find(id: UserId) -> O
 
 ## Designing error types
 
-Any type can be an error if it implements the `Error` trait: `Show` (the message for people) and `Debug` (the text for programmers, `{e:?}`), plus optional `source()` (the underlying cause) and `code()` (a stable machine-readable code). In practice you never implement it by hand: `@derive(Error, Debug)` generates it, with `Show` (see [attributes and `derive`](05-structs-and-enums.md#attributes-and-derive)). Because every error has `Debug`, an error that keeps another one, `Internal(cause: Error)`, can derive it as well. Write `Debug` by hand when a field must not appear in a log.
+Any type can be an error if it implements the `Error` trait: `Show` (the message for people) and `Debug` (the text for programmers, `{e:?}`), plus optional `source()` (the underlying cause) and `code()` (a stable machine-readable code). In practice you never implement it by hand: `@derive(Error, Debug)` generates it, with `Show` (see [attributes and `derive`](05-structs-and-variants.md#attributes-and-derive)). Because every error has `Debug`, an error that keeps another one, `Internal(cause: Error)`, can derive it as well. Write `Debug` by hand when a field must not appear in a log.
 
 In a web service, an error is not just a message. It is **data** that travels to the caller: a handler matches on it, a client reads its fields in a JSON response, a log entry records it. This section shows the pattern from the declaration to the HTTP response.
 
@@ -233,12 +233,12 @@ In a web service, an error is not just a message. It is **data** that travels to
 
 An error type holds two kinds of information:
 
-- **Data** differs in every error value: *which* account was not found, *how much* money is missing. It goes in fields, as in any struct or enum.
-- **Attributes** describe the variant itself and are the same for every value of it: the message template, the HTTP status. They go in an attribute block `@{ … }` on the line **above** the variant, like every attribute ([05](05-structs-and-enums.md#attributes-and-derive)).
+- **Data** differs in every error value: *which* account was not found, *how much* money is missing. It goes in fields, as in any struct or variant.
+- **Attributes** describe the case itself and are the same for every value of it: the message template, the HTTP status. They go in an attribute block `@{ … }` on the line **above** the case, like every attribute ([05](05-structs-and-variants.md#attributes-and-derive)).
 
 ```tsootr fragment
 @derive(Error, Debug)
-enum AccountError {
+variant AccountError {
     @{ msg: "account {id} not found" }
     NotFound(id: AccountId),
 
@@ -254,7 +254,7 @@ enum AccountError {
 | Attribute | Required | Meaning |
 |---|---|---|
 | `msg` | yes | the human-readable message. `{field}` inserts a field's value, and the compiler checks that every name exists: `{missin}` is an error. |
-| `code` | no | a stable machine-readable code (see [stable codes](#stable-codes)). Defaults to the variant name in snake_case. |
+| `code` | no | a stable machine-readable code (see [stable codes](#stable-codes)). Defaults to the case name in snake_case. |
 | `source` | no | the field that holds the underlying error (see [error conversion](#error-conversion)) |
 
 An attribute that no listed derive reads is an error that lists the valid names, as are a missing required attribute and a value of the wrong type. Attribute values must be constants known at compile time. ([15](15-metaprogramming.md#attributes) explains how a derive declares and reads its attributes.)
@@ -284,13 +284,13 @@ fail InsufficientFunds { missing: amount - self.balance };   // field computed i
 fail InsufficientFunds { missing };                          // shorthand: a local named `missing`
 ```
 
-### Enum errors group a domain
+### Variant errors group a domain
 
-When a module has several related failures, group them in one enum. Each variant carries its own named data and its own attributes:
+When a module has several related failures, group them in one variant. Each case carries its own named data and its own attributes:
 
 ```tsootr
 @derive(Error, Debug)
-enum AccountError {
+variant AccountError {
     @{ msg: "account {id} not found" }
     NotFound(id: AccountId),
 
@@ -305,18 +305,18 @@ enum AccountError {
 }
 
 @derive(Error, Debug)
-enum AuthError {
+variant AuthError {
     @{ msg: "authentication required" }
-    Unauthorized,     // a variant without data
+    Unauthorized,     // a case without data
 
     @{ msg: "session expired at {at}" }
     Expired(at: Time),
 }
 ```
 
-Inside a function that `fails AccountError`, the leading-dot form names a variant without repeating the enum: `fail .NotFound(id: id);`. The dot form is resolved against the function's error set, and the compiler rejects it when two types in the set have a variant of that name.
+Inside a function that `fails AccountError`, the leading-dot form names a case without repeating the variant: `fail .NotFound(id: id);`. The dot form is resolved against the function's error set, and the compiler rejects it when two types in the set have a case of that name.
 
-**Struct or enum?** Use one enum per module or domain (`AccountError`, `OrderError`) for the errors of its public API, so a single `fails` type covers the module. Use standalone structs for errors shared across domains (`RateLimited`) and when a function fails in only one way.
+**Struct or variant?** Use one variant per module or domain (`AccountError`, `OrderError`) for the errors of its public API, so a single `fails` type covers the module. Use standalone structs for errors shared across domains (`RateLimited`) and when a function fails in only one way.
 
 ### Reading error data
 
@@ -337,14 +337,14 @@ account.withdraw(amount) catch e {
 
 ### Stable codes
 
-Messages are for humans and may change. Clients need something stable to branch on, and that is `code()`. By default it is the variant (or struct) name in snake_case (`insufficient_funds`, `not_found`), and the `code` attribute overrides it:
+Messages are for humans and may change. Clients need something stable to branch on, and that is `code()`. By default it is the case (or struct) name in snake_case (`insufficient_funds`, `not_found`), and the `code` attribute overrides it:
 
 ```tsootr fragment
 @{ msg: "account {id} is frozen", code: "account_frozen" }
 Frozen(id: AccountId, since: Date),
 ```
 
-Treat codes as part of your public API: renaming a variant keeps its code only if you set `code` explicitly.
+Treat codes as part of your public API: renaming a case keeps its code only if you set `code` explicitly.
 
 ### HTTP responses: `@derive(Problem)`
 
@@ -357,7 +357,7 @@ Treat codes as part of your public API: renaming a variant keeps its code only i
 
 ```tsootr fragment
 @derive(Error, Problem, Debug)
-enum AccountError {
+variant AccountError {
     @{ status: 404, msg: "account {id} not found" }
     NotFound(id: AccountId),
 
@@ -448,7 +448,7 @@ fn withdraw_handler(req: Request) -> Response
 ### Guidelines for error types
 
 1. **Data, not strings.** `InsufficientFunds { missing: 30 }` instead of `Error.msg("missing 30")`: callers and clients can act on a field, not on a sentence.
-2. **One enum per domain** for public APIs, with `source` variants wrapping lower layers.
+2. **One variant per domain** for public APIs, with `source` cases wrapping lower layers.
 3. **Stable codes.** Set `code` explicitly on anything clients depend on.
 4. **No secrets in responses.** List internal details in `private`. Credentials and personal data never belong in an error.
 5. **Actionable messages.** Say what was wrong and with which value: `"amount must be positive, got -5"`, not `"invalid input"`.
@@ -461,7 +461,7 @@ fn withdraw_handler(req: Request) -> Response
 
 ```tsootr fragment
 @derive(Error, Debug)
-enum UserError {
+variant UserError {
     @{ msg: "user {id} not found" }
     NotFound(id: UserId),
 
@@ -478,7 +478,7 @@ fn register(db: Db, email: Str) -> User fails UserError {
 }
 ```
 
-Per-module error enums with `source` variants keep `fails` clauses short as calls go up through layers, so callers don't have to list every low-level error.
+Per-module error variants with `source` cases keep `fails` clauses short as calls go up through layers, so callers don't have to list every low-level error.
 
 ### The catch-all `Error`
 
@@ -500,7 +500,7 @@ Library guideline (enforced by the `export-error-type` lint): public library API
 
 ### API evolution
 
-Adding an error type to the `fails` clause of an `export` function is a **breaking change**: callers that handle the errors exhaustively no longer compile. That is intentional, because the caller should have to decide about the new failure. `tsootr semver` flags such changes. To leave room for growth, declare an error enum with `@non_exhaustive`, which forces callers to have an `e => …` arm.
+Adding an error type to the `fails` clause of an `export` function is a **breaking change**: callers that handle the errors exhaustively no longer compile. That is intentional, because the caller should have to decide about the new failure. `tsootr semver` flags such changes. To leave room for growth, declare an error variant with `@non_exhaustive`, which forces callers to have an `e => …` arm.
 
 ## Panics
 
@@ -518,15 +518,15 @@ A panic can't be caught with `catch`. The one way to stop it is `isolate(fn() =>
 ## Guidelines (enforced by lints where possible)
 
 1. Use `Option<T>` for absence that is normal and `fails E` for failure the caller should react to.
-2. Libraries expose concrete error enums. Applications may use `fails Error` with `try … context "…"`.
+2. Libraries expose concrete error variants. Applications may use `fails Error` with `try … context "…"`.
 3. Handle absence with `??`, `is some`, `guard` or `try`. Reserve `?? panic("reason")` for states that would be bugs, and always write the reason.
 4. Don't panic on input from outside the process (requests, files, environment).
-5. Make each error variant actionable: carry the data needed to produce a useful message.
+5. Make each error case actionable: carry the data needed to produce a useful message.
 
 ## Design rationale
 
 - **A `fails` clause instead of an error type mixed into the return type.** The return type describes success, the `fails` clause failure, `with` the side effects and `requires`/`ensures` the contracts. Each concern has its own clause, and they read the same way.
-- **Checked errors, minus their known problems.** Java's checked exceptions failed mainly on versioning and scalability ([Hejlsberg](https://www.artima.com/articles/the-trouble-with-checked-exceptions)) and on lambdas. Tsootr addresses these with error conversion through `From`, per-module error enums, `fails Error` for applications and error-polymorphic higher-order functions (as in Swift's typed throws, [SE-0413](https://github.com/apple/swift-evolution/blob/main/proposals/0413-typed-throws.md)). Midori showed that checked errors work well when bugs are kept out of them ([Duffy, *The Error Model*](https://joeduffyblog.com/2016/02/07/the-error-model/)). Tsootr keeps that split: `fails` for expected errors, panics for bugs.
+- **Checked errors, minus their known problems.** Java's checked exceptions failed mainly on versioning and scalability ([Hejlsberg](https://www.artima.com/articles/the-trouble-with-checked-exceptions)) and on lambdas. Tsootr addresses these with error conversion through `From`, per-module error variants, `fails Error` for applications and error-polymorphic higher-order functions (as in Swift's typed throws, [SE-0413](https://github.com/apple/swift-evolution/blob/main/proposals/0413-typed-throws.md)). Midori showed that checked errors work well when bugs are kept out of them ([Duffy, *The Error Model*](https://joeduffyblog.com/2016/02/07/the-error-model/)). Tsootr keeps that split: `fails` for expected errors, panics for bugs.
 - **Errors as an effect.** Like Nim's `raises` effect, `fails` is tracked the same way as `with`. Both describe what a function can do beyond computing its result.
 - **`Option<T>` spelled out, no unwrap.** Kotlin's `!!` and Rust's `unwrap()` are among the most common sources of production crashes in those languages: they make a panic the easiest thing to write. In Tsootr the easy paths (`??`, `guard`, `try`) handle absence, and a panic on absence takes `?? panic("…")` with a written reason.
 - **Explicit at both ends**: as explicit as Go's `if err != nil`, with a tenth of the boilerplate.

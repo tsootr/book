@@ -133,7 +133,7 @@ println(totals);
 
 A value **crosses into another task** when a task uses it: it is captured by a `spawn` body, passed to a function started with `spawn`, sent through a channel, or returned from a task through `join()`. Such a value must be `Send`, which means "safe to use from another task".
 
-You almost never think about it, because almost every type is `Send` automatically: numbers, strings, lists, maps, your own structs and enums, `SyncSharedPtr`, `Mutex`, channels. The compiler works it out from the fields: a struct is `Send` when all its fields are.
+You almost never think about it, because almost every type is `Send` automatically: numbers, strings, lists, maps, your own structs and variants, `SyncSharedPtr`, `Mutex`, channels. The compiler works it out from the fields: a struct is `Send` when all its fields are.
 
 ```tsootr fragment
 struct Order { id: Int, items: List<Str> }       // Send: every field is Send

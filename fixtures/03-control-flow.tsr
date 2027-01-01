@@ -5,7 +5,7 @@
 import std/collections.{Deque};
 import std/http.{Request, Response, Status};
 
-enum Brand { Visa, Mastercard }
+variant Brand { Visa, Mastercard }
 
 impl Show for Brand {
     fn show(self) -> Str => match self { Visa => "Visa", Mastercard => "Mastercard" };
@@ -21,7 +21,7 @@ impl Masked for Str {
 @derive(Copy, Eq, Debug)
 struct User { id: Int, name: Str, is_admin: Bool }
 
-enum Shape { Circle(r: Float), Square(side: Float) }
+variant Shape { Circle(r: Float), Square(side: Float) }
 
 fn greet(u: User) -> () with Stdio { println("hello {u.name}") }
 fn load(id: Int) -> () with Stdio { println("loading {id}") }
@@ -40,7 +40,7 @@ struct WarehouseId(Int);
 
 struct Item { sku: Str, qty: Int }
 
-enum OrderState { Pending(retries: Int), Shipped }
+variant OrderState { Pending(retries: Int), Shipped }
 
 struct Order {
     state: OrderState = .Pending(retries: 0),

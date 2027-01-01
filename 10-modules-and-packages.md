@@ -109,7 +109,7 @@ Rules:
 - `@internal` on an `export` item hides it from generated docs while keeping it usable. Use it for cross-package internals and treat it as a code smell.
 - Fields, methods, functions and constants of a type are as visible as the type. Nothing is written before them.
 - `helper` before a member of an exported type keeps it inside the package: `helper fn check(self) -> () { … }`.
-- `readonly` and `opaque` say what other packages can do with the fields of a struct ([05](05-structs-and-enums.md#field-visibility)).
+- `readonly` and `opaque` say what other packages can do with the fields of a struct ([05](05-structs-and-variants.md#field-visibility)).
 
 Using a field of an `opaque` struct from another package is an error:
 

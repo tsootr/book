@@ -52,7 +52,7 @@ Many algorithms use precomputed tables: checksums, hashes, character classes, Hu
 val CRC_TABLE: [UInt32; 256] = comptime make_crc_table();
 ```
 
-`[T; N]` is a fixed-size array stored inline, without a heap allocation ([05](05-structs-and-enums.md#fixed-size-arrays)). There is no generated source file and no build script.
+`[T; N]` is a fixed-size array stored inline, without a heap allocation ([05](05-structs-and-variants.md#fixed-size-arrays)). There is no generated source file and no build script.
 
 ## Bounds checks
 
@@ -87,7 +87,7 @@ Code that handles secrets must not take more or less time depending on the secre
 ## CPU-heavy work
 
 - A long computation doesn't freeze a server: the runtime pauses a task at loop iterations and function calls to let other requests run ([13](13-concurrency.md#design-rationale)), so a library needs no special "blocking" marker for computing.
-- `parallel for` spreads independent iterations over all processor cores ([13](13-concurrency.md#data-parallelism-parallel-for)). A library can offer a parallel variant (`resize_all`) next to the sequential one.
+- `parallel for` spreads independent iterations over all processor cores ([13](13-concurrency.md#data-parallelism-parallel-for)). A library can offer a parallel version (`resize_all`) next to the sequential one.
 - `@inline`, `@cold` and `[build] release.lto` tune the generated code ([15](15-metaprogramming.md#attributes), [10](10-modules-and-packages.md#packages)).
 
 ## Proving a library correct and fast

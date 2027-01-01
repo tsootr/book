@@ -28,7 +28,7 @@ val title = raw_title
 The rules:
 
 1. **Every statement ends with `;`.** That covers declarations (`val`/`mut`), assignments, expression statements, `return`, `fail`, `break`, `continue`, `defer expr;`, `import …;` and top-level items without a body: `val X = …;`, `type T = …;`, `fn f(x: Int) -> Int => x * 2;`, `contract c(n: Int) = n > 0;`, and trait method signatures (`fn area(self) -> Float;`).
-2. **Block-like expressions used as statements need no `;`:** `if`, `match`, `for`, `while`, `loop`, `scope`, `using`, `guard … else { }`, `defer { }`, and items that end with `}` (`fn … { }`, `struct`, `enum`, `impl`, `trait`, `test`). When such an expression is the right-hand side of a declaration, the declaration still ends with `;`:
+2. **Block-like expressions used as statements need no `;`:** `if`, `match`, `for`, `while`, `loop`, `scope`, `using`, `guard … else { }`, `defer { }`, and items that end with `}` (`fn … { }`, `struct`, `variant`, `impl`, `trait`, `test`). When such an expression is the right-hand side of a declaration, the declaration still ends with `;`:
 
    ```tsootr
    # val n = 3;
@@ -44,7 +44,7 @@ The rules:
    }
    ```
 
-4. **Commas separate list-like things:** struct fields, enum variants, `match`/`select`/`catch` arms (optional after an arm whose body is a `{ block }`), arguments, list items and struct-literal fields. A trailing comma is allowed everywhere and added by the formatter in multi-line lists.
+4. **Commas separate list-like things:** struct fields, variant cases, `match`/`select`/`catch` arms (optional after an arm whose body is a `{ block }`), arguments, list items and struct-literal fields. A trailing comma is allowed everywhere and added by the formatter in multi-line lists.
 
 A missing `;` is reported with a machine-applicable fix-it. The formatter puts one statement per line, so diffs stay line-oriented.
 
@@ -72,7 +72,7 @@ Identifiers are `[A-Za-z_][A-Za-z0-9_]*` (ASCII only, for predictable tooling). 
 
 | Kind | Style | Example |
 |---|---|---|
-| Types, traits, enum variants | `UpperCamel` | `HttpClient`, `NotFound` |
+| Types, traits, variant cases | `UpperCamel` | `HttpClient`, `NotFound` |
 | Functions, variables, fields, modules | `snake_case` | `parse_header`, `max_retries` |
 | Constants | `SCREAMING_SNAKE` | `MAX_BODY_SIZE` |
 | Generic parameters | single `Upper` or `UpperCamel` | `T`, `Key` |
@@ -292,7 +292,7 @@ Tuples are for short-lived groupings. Prefer a named struct for anything public.
 | anything → `Str` | `x.to_str()` or interpolation (requires `Show`) |
 | `Str` → number | `"42".parse<Int>()` → `Int`, fails with `ParseIntError` (`ParseFloatError` for floats) |
 | literal → a type that implements `From` for it | automatic where the type is expected: `val p: Path = "a.txt";` |
-| enum ↔ integer | `@repr(Int)` enums: `Status.from_int(n)` → `Option<Status>`, `s.to_int()` |
+| variant ↔ integer | `@repr(Int)` variants: `Status.from_int(n)` → `Option<Status>`, `s.to_int()` |
 
 ## Program entry point
 

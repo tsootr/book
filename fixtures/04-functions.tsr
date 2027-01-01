@@ -6,7 +6,7 @@
 struct Money { cents: Int }
 
 @derive(Error, Debug)
-enum TransferError {
+variant TransferError {
     @{ msg: "not enough money" } Insufficient,
 }
 

@@ -61,7 +61,7 @@ A launch doesn't wait: the CPU puts work in a **queue** and continues. The GPU r
 
 A kernel is a function marked `@kernel`. It is written in a subset of Tsootr that the GPU can run:
 
-- **Parameters** are `Buffer<T>` or `ReadBuffer<T>` (read), `mut Buffer<T>` (read and write), and plain values: numbers, `Bool`, `[T; N]` arrays and `@derive(Plain)` structs ([05](05-structs-and-enums.md)). A parameter marked `comptime` must be a constant at the launch site; each distinct value compiles a separate, specialised kernel (tile sizes are the usual example).
+- **Parameters** are `Buffer<T>` or `ReadBuffer<T>` (read), `mut Buffer<T>` (read and write), and plain values: numbers, `Bool`, `[T; N]` arrays and `@derive(Plain)` structs ([05](05-structs-and-variants.md)). A parameter marked `comptime` must be a constant at the launch site; each distinct value compiles a separate, specialised kernel (tile sizes are the usual example).
 - **The body** can use local variables, `if`, `match`, loops, arithmetic and the math methods of the number types ([std/math](https://github.com/tsootr/lang/blob/main/docs/std/math.md)), and call ordinary functions that follow the same rules.
 - **Not allowed:** anything that allocates on the heap (`List`, `Str`, `Map` growth), capabilities (no I/O from the GPU), [traits as types](09-traits-and-generics.md#traits-as-types), recursion, closures stored beyond the call, `fails` and `try` (a kernel can't return an error; see [panics](#bounds-checks-overflow-and-panics)). The compiler explains which rule a call breaks: `` `format` allocates, which a kernel can't do ``.
 - **A kernel returns nothing.** Results are written into `mut Buffer` parameters.
@@ -198,7 +198,7 @@ q.launch(softmax_rows(x, &out, 1024), grid: Grid.programs(rows));
 | `fn reshape(self, shape)`, `fn transpose(self)`, `fn broadcast(self, shape)` | |
 | `tile.atomic_add(t: mut Tensor<T>, at: [Int; R], v: Tile<T>) -> ()` | adds the block into `t`, safe when several programs add to the same elements |
 
-Quantized weights reach a tile kernel as a byte tensor (`QTensor.blocks()`, [gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#compressed-weights-qtensor)). The kernel loads a tile of bytes, takes the scales out with `bitcast`, splits the 4-bit values with `unpack4`, and converts them before `tile.dot`; thread kernels can instead see the same bytes as `@repr(packed)` block structs with `Buffer.view` ([05](05-structs-and-enums.md#memory-layout)).
+Quantized weights reach a tile kernel as a byte tensor (`QTensor.blocks()`, [gpu/ops](https://github.com/tsootr/lang/blob/main/docs/std/gpu-ops.md#compressed-weights-qtensor)). The kernel loads a tile of bytes, takes the scales out with `bitcast`, splits the 4-bit values with `unpack4`, and converts them before `tile.dot`; thread kernels can instead see the same bytes as `@repr(packed)` block structs with `Buffer.view` ([05](05-structs-and-variants.md#memory-layout)).
 
 ### How tile kernels run
 

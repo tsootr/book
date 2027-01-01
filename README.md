@@ -12,7 +12,7 @@ An ordered path through the language, from a first program to a production web s
 | 2 | [Basics](02-basics.md) | use variables, numbers, text, comments and the primitive types |
 | 3 | [Control flow](03-control-flow.md) | make decisions with `if` and `match`, repeat with loops, and use blocks as values |
 | 4 | [Functions](04-functions.md) | write functions with named and default arguments, closures and compile-time parameters |
-| 5 | [Structs, enums and tuples](05-structs-and-enums.md) | define your own data types and attach methods to them |
+| 5 | [Structs, variants and tuples](05-structs-and-variants.md) | define your own data types and attach methods to them |
 | 6 | [Memory](06-memory.md) | understand who owns each value, when it is copied, moved or borrowed, and when it is freed |
 | 7 | [Strings and collections](07-strings-and-collections.md) | work with text, lists, maps and sets, and iterate over them |
 | 8 | [Errors and optional values](08-errors.md) | handle missing values and failures with `Option`, `fails`, `try` and `catch`, and design error types |

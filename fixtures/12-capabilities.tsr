@@ -24,7 +24,7 @@ struct NewUser { email: Email, name: Str }
 @derive(Error, Debug) @{ msg: "database error" } struct DbError {}
 @derive(Error, Debug) @{ msg: "mail error" }     struct MailError {}
 @derive(Error, Debug)
-enum RegisterError {
+variant RegisterError {
     @{ msg: "storage failed", source: cause } Db(cause: DbError),
     @{ msg: "mail failed", source: cause }    Mail(cause: MailError),
 }

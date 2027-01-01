@@ -83,7 +83,7 @@ A type is **plain** if copying it is a trivial bit copy and it owns no resources
 
 - All numeric types, `Bool`, `Char`, `Duration`, `Time`, and `()`.
 - Tuples and fixed arrays of plain types, and `Option<T>` when `T` is plain.
-- Structs and enums declared with `@derive(Plain)`, which requires every field to be plain. The compiler rejects `@derive(Plain)` on types larger than 64 bytes (lint `large-plain`), so implicit copies stay cheap.
+- Structs and variants declared with `@derive(Plain)`, which requires every field to be plain. The compiler rejects `@derive(Plain)` on types larger than 64 bytes (lint `large-plain`), so implicit copies stay cheap.
 
 ```tsootr
 @derive(Plain, Eq, Debug)
@@ -338,7 +338,7 @@ Use `defer` for one-off cleanup. Use `Drop` when the cleanup belongs to a type.
 `SinglePtr<T>` owns a heap-allocated `T`. You need it mainly for recursive types:
 
 ```tsootr
-enum Expr {
+variant Expr {
     Num(Float),
     Add(SinglePtr<Expr>, SinglePtr<Expr>),
 }

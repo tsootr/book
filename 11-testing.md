@@ -59,7 +59,7 @@ When `expect` fails, it shows the values that explain why:
     cart.total():     750
 ```
 
-A failed `expect` doesn't stop the test, so all failures are reported. `require(...)` is the variant that stops, and so do `expect_ok` and `expect_some`, which have no value to go on with. `assert(...)` is for production invariants, not tests.
+A failed `expect` doesn't stop the test, so all failures are reported. `require(...)` is the case that stops, and so do `expect_ok` and `expect_some`, which have no value to go on with. `assert(...)` is for production invariants, not tests.
 
 ## Organising tests
 

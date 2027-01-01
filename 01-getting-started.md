@@ -118,7 +118,7 @@ A one-page map of the syntax you will meet in the next chapters:
 | Mutable variable | `mut x = 1` |
 | Function | `fn add(a: Int, b: Int) -> Int { a + b }` (the return type is always written, `-> ()` included) |
 | Struct | `struct Point { x: Float, y: Float }` |
-| Sum type | `enum Shape { Circle(r: Float), Rect(w: Float, h: Float) }` |
+| Sum type | `variant Shape { Circle(r: Float), Rect(w: Float, h: Float) }` |
 | Interface | `trait Show { fn show(self) -> Str }` |
 | Generic | `fn max<T: Ord>(own a: T, own b: T) -> T` |
 | Closure | `fn(u) => u.active`, `fn(x: Int) -> Int { x * 2 }` |

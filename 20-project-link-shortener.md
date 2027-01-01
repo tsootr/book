@@ -108,10 +108,10 @@ export(package) struct NewLink {
 Then every way a request about links can fail, as one error type:
 
 ```tsootr file=src/links/link.tsr
-/// Everything that can go wrong with a link. `Problem` turns each variant
+/// Everything that can go wrong with a link. `Problem` turns each case
 /// into a JSON error response with its status.
 @derive(Error, Problem, Debug)
-export(package) enum LinkError {
+export(package) variant LinkError {
     @{ status: 404, msg: "no link with code {code}" }
     NotFound(code: Str),
 
@@ -129,7 +129,7 @@ export(package) enum LinkError {
 }
 ```
 
-Writing the errors first is a good habit: the list is the service's contract for failures, and each variant carries its HTTP status, so no handler maps errors to statuses by hand ([08](08-errors.md#http-responses-deriveproblem)). `source: cause` lets `try` turn an `sql.Error` into `LinkError.Db` by itself ([08](08-errors.md#error-conversion)). A client never sees the database error's text: for `5xx` errors, `Problem` sends only the message and logs the details.
+Writing the errors first is a good habit: the list is the service's contract for failures, and each case carries its HTTP status, so no handler maps errors to statuses by hand ([08](08-errors.md#http-responses-deriveproblem)). `source: cause` lets `try` turn an `sql.Error` into `LinkError.Db` by itself ([08](08-errors.md#error-conversion)). A client never sees the database error's text: for `5xx` errors, `Problem` sends only the message and logs the details.
 
 ## Checking input
 
@@ -536,7 +536,7 @@ Each of these is a small change, because each concern has one place:
 
 ## Design rationale
 
-- **One error type per module, with statuses on the variants.** The alternative, mapping errors to statuses in each handler, spreads one decision over many places and lets two handlers answer the same failure differently.
+- **One error type per module, with statuses on the cases.** The alternative, mapping errors to statuses in each handler, spreads one decision over many places and lets two handlers answer the same failure differently.
 - **A capability for storage, not a global database handle.** The signature of `create` shows that it touches storage, tests choose the implementation with `using`, and swapping SQLite for PostgreSQL or adding a cache touches only `main`. Mock frameworks in other ecosystems reach the same goal by replacing code at run time; here it is ordinary typed code.
 - **Tests against an in-memory SQLite database rather than fakes of the store.** A fake would test the code around the SQL but not the SQL. The in-memory database runs in microseconds, so there is little reason to fake it, and the API tests use it too.
 - **SQLite to start.** A first version that needs no database server is easier to run, test and deploy. Code written against `Db` moves to PostgreSQL by changing one line.

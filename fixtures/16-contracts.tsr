@@ -5,7 +5,7 @@
 struct AccountId(Int);
 
 @derive(Plain, Eq, Show)
-enum Currency { Eur, Usd }
+variant Currency { Eur, Usd }
 
 @derive(Plain, Eq, Debug)
 struct Money { cents: Int }
@@ -15,6 +15,6 @@ struct Money { cents: Int }
 struct InsufficientFunds { missing: Int }
 
 @derive(Error, Debug)
-enum TransferError {
+variant TransferError {
     @{ msg: "transfer refused" } Refused,
 }

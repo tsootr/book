@@ -51,9 +51,9 @@ println(USER_COLUMNS.len());
 | API | Returns |
 |---|---|
 | `ty.name()` | `"User"` |
-| `ty.kind()` | `.Struct`, `.Enum`, `.Primitive`, … |
+| `ty.kind()` | `.Struct`, `.Variant`, `.Primitive`, … |
 | `ty.fields()` | the fields of a struct: `f.name`, `f.ty`, `f.is_open`, `f.has_default`, and `f.default()` for the code of its default value |
-| `ty.variants()` | the variants of an enum: `v.name`, `v.fields`, and `v.pattern()` for the pattern that matches it |
+| `ty.cases()` | the cases of a variant: `v.name`, `v.fields`, and `v.pattern()` for the pattern that matches it |
 | `ty.implements(Trait)` | `Bool` |
 | `ty.attributes()` | the names of the attributes on the declaration |
 | `ty.doc()`, `f.doc()`, `v.doc()` | the text of the `///` comment |
@@ -99,7 +99,7 @@ println(Customer.columns().join(", "));
 
 ## Attributes
 
-An attribute is written on the line above the declaration it annotates (an item, an enum variant, or a field of a struct or a variant). There are two equivalent spellings:
+An attribute is written on the line above the declaration it annotates (an item, a variant case, or a field of a struct or a case). There are two equivalent spellings:
 
 - **one attribute**: `@name`, `@name(value)` or `@name(a, b: c)`;
 - **an attribute block**, several attributes at once: `@{ name, name: value, name: (a, b: c) }`.
@@ -111,7 +111,7 @@ Attributes read by the compiler itself:
 | Attribute | Meaning |
 |---|---|
 | `@derive(A, B)` | generate trait impls |
-| `@repr(Int)`, `@repr(C)`, `@repr(packed)` | memory representation ([05](05-structs-and-enums.md#memory-layout)) |
+| `@repr(Int)`, `@repr(C)`, `@repr(packed)` | memory representation ([05](05-structs-and-variants.md#memory-layout)) |
 | `@inline`, `@inline(never)`, `@cold` | optimisation hints |
 | `@kernel` | a thread kernel: the function runs on the GPU once per thread; it must follow the kernel rules ([19](19-gpu-programming.md#kernels)) |
 | `@tile_kernel` | a tile kernel: the function runs once per program on whole tiles; runs on GPUs and NPUs ([19](19-gpu-programming.md#tile-kernels)) |
@@ -128,21 +128,21 @@ Attributes read by the compiler itself:
 
 ### Attributes read by derives
 
-All other attributes are declared by derives. They are only valid on a type that lists that derive in `@derive(…)`, or on the variants and fields of such a type:
+All other attributes are declared by derives. They are only valid on a type that lists that derive in `@derive(…)`, or on the cases and fields of such a type:
 
 | Derive | Attributes it reads |
 |---|---|
 | `Data` (JSON, TOML, YAML) | on fields: `data: (rename: "x", skip, flatten, default)`, also on the type: `data: (tag: "kind")` / `data: (untagged)` |
 | `Xml` | on fields: `xml: (rename: "x", attribute, text, wrapper: "items", skip, default, flatten)`, on the type: `xml: (rename: "x", rename_all: "PascalCase", namespace: "uri", deny_unknown)` |
-| `Wire` | on fields and variants: `wire: n` (the field number, required); on the type: `wire: (reserved: [n, …], unknown: Variant)` |
+| `Wire` | on fields and cases: `wire: n` (the field number, required); on the type: `wire: (reserved: [n, …], unknown: Case)` |
 | `Row` (SQL) | on fields: `sql: (column: "x", primary_key)` |
 | `Validate` | on fields: `validate: (len: 1..100, email, range: 0..=150)` |
-| `Error` | on variants or the struct: `msg: Str` (required; a template using field names), `code: Str`, `source: Field` |
-| `Problem` | on variants or the struct: `status: Int = 500`, `private: List<Field> = []` |
+| `Error` | on cases or the struct: `msg: Str` (required; a template using field names), `code: Str`, `source: Field` |
+| `Problem` | on cases or the struct: `status: Int = 500`, `private: List<Field> = []` |
 
 ```tsootr
 @derive(Error, Problem, Debug)
-enum ApiError {
+variant ApiError {
     @{ status: 404, msg: "item {id} not found" }
     NotFound(id: Int),
 
@@ -157,7 +157,7 @@ enum ApiError {
 export derive Problem(ty: Type) -> Impl
     attrs { status: Int = 500, private: List<Field> = [] }
 {
-    val arms = ty.variants().map(fn(v) => quote {
+    val arms = ty.cases().map(fn(v) => quote {
         {v.pattern()} => {v.attr("status")},
     });
     quote {
@@ -168,9 +168,9 @@ export derive Problem(ty: Type) -> Impl
 }
 ```
 
-- `attrs { name: Type = default, … }` declares each attribute. An attribute without a default is required on every variant (or on the struct).
-- `v.attr("status")` reads a variant's value at compile time, `ty.attr("…")` a type's, and `f.attr("…")` a field's (as in the `Columns` example above). The value has the type that the clause declares, so `v.attr("status")` is an `Int`, and 500 where the attribute isn't written. A name that the clause doesn't declare is a compile error.
-- An attribute of type `Field` (or `List<Field>`) names fields of the same variant, as in `source: cause` or `private: [since]`. The compiler checks that those fields exist.
+- `attrs { name: Type = default, … }` declares each attribute. An attribute without a default is required on every case (or on the struct).
+- `v.attr("status")` reads a case's value at compile time, `ty.attr("…")` a type's, and `f.attr("…")` a field's (as in the `Columns` example above). The value has the type that the clause declares, so `v.attr("status")` is an `Int`, and 500 where the attribute isn't written. A name that the clause doesn't declare is a compile error.
+- An attribute of type `Field` (or `List<Field>`) names fields of the same case, as in `source: cause` or `private: [since]`. The compiler checks that those fields exist.
 - A `Bool` attribute written without a value is `true`, as `@skip` above. An attribute of type `Option<T>` is written with a value of type `T`, as `@column("email_address")`.
 - An attribute with several values has the type of a struct, whose fields are the names:
 
@@ -205,7 +205,7 @@ print(Server.options());
 An attribute that neither the compiler nor any listed derive reads is an error (`unused-attribute`), so typos never pass silently:
 
 ```
-error[E1301]: unknown attribute `staus` on variant `NotFound`
+error[E1301]: unknown attribute `staus` on case `NotFound`
   --> src/api.tsr:3:8
    |
  3 |     @{ staus: 404, msg: "item {id} not found" }

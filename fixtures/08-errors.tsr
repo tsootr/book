@@ -53,7 +53,7 @@ fn notify_low_balance(missing: Money) -> () {}
 struct Config { port: Int = 8080 }
 
 @derive(Error, Debug)
-enum ConfigError {
+variant ConfigError {
     @{ msg: "cannot read the configuration", source: cause }
     Read(cause: FsError),
     @{ msg: "the configuration is not text", source: cause }

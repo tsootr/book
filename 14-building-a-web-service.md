@@ -27,10 +27,10 @@ struct NewTodo {
     title: Str,
 }
 
-/// Errors are data. The `@{ … }` line above each variant gives its message and HTTP status,
-/// and `Problem` turns each variant into a JSON error response.
+/// Errors are data. The `@{ … }` line above each case gives its message and HTTP status,
+/// and `Problem` turns each case into a JSON error response.
 @derive(Error, Problem, Debug)
-enum ApiError {
+variant ApiError {
     @{ status: 404, msg: "todo {id} not found" }
     NotFound(id: Int),
 
@@ -180,7 +180,7 @@ fn get_user(req: Request) -> Response fails ApiError with UserRepo {
 
 ```tsootr
 @derive(Error, Problem, Debug)
-enum ApiError {
+variant ApiError {
     @{ status: 404, msg: "not found" }
     NotFound,
 
@@ -192,7 +192,7 @@ enum ApiError {
 }
 ```
 
-`@derive(Problem)` turns each variant into an RFC 9457 `application/problem+json` response with its `status`, a stable `code` and the data fields (except those listed in `private`). `5xx` errors expose only a generic title and a request id, while the full error is logged. See [designing error types](08-errors.md#designing-error-types) for the complete pattern, including validation errors. To control the response completely, implement `IntoResponse` by hand:
+`@derive(Problem)` turns each case into an RFC 9457 `application/problem+json` response with its `status`, a stable `code` and the data fields (except those listed in `private`). `5xx` errors expose only a generic title and a request id, while the full error is logged. See [designing error types](08-errors.md#designing-error-types) for the complete pattern, including validation errors. To control the response completely, implement `IntoResponse` by hand:
 
 ```tsootr fragment
 impl IntoResponse for ApiError {
@@ -279,7 +279,7 @@ println(qty);
 
 Indexing a dynamic `Json` value never panics: a missing key or index yields `Json.Null`, so a path can be chained and checked once at the end with `as_int()`, `as_str()`, … which return an `Option`.
 
-Encoding and decoding code is generated at compile time: no reflection at runtime and no intermediate allocations. Enums whose variants carry no data encode as the variant name (`"Pro"`). Other enums encode as tagged objects by default (`{"type": "Card", "last4": "4242"}`), configurable with `@data(tag: "kind")` or `@data(untagged)`.
+Encoding and decoding code is generated at compile time: no reflection at runtime and no intermediate allocations. Variants whose cases carry no data encode as the case name (`"Pro"`). Other variants encode as tagged objects by default (`{"type": "Card", "last4": "4242"}`), configurable with `@data(tag: "kind")` or `@data(untagged)`.
 
 `@derive(Data)` is not specific to JSON: the same type reads and writes [TOML](https://github.com/tsootr/lang/blob/main/docs/std/toml.md) and [YAML](https://github.com/tsootr/lang/blob/main/docs/std/yaml.md) with `toml.decode` and `yaml.decode`, and `json.decode(text, dialect: .Json5)` reads hand-written JSON5 ([std/json](https://github.com/tsootr/lang/blob/main/docs/std/json.md#json5)).
 

@@ -222,7 +222,7 @@ println(larger(3, 2));
 // Output: true
 ```
 
-- An `impl` block is for a struct or an enum, not for a trait. To give a trait to every type that implements `Shape`, write `impl<T: Shape> Named for T`.
+- An `impl` block is for a struct or a variant, not for a trait. To give a trait to every type that implements `Shape`, write `impl<T: Shape> Named for T`.
 
 A bound and a trait type look similar and cost differently. `fn f<T: Shape>(s: T)` is compiled once for each type it is called with. `fn f(s: Shape)` is compiled once, and each method call goes through the table. Storing a value as a `Shape` also allocates.
 
@@ -323,7 +323,7 @@ Each trait has a complete, commented example in [`examples/traits/`](https://git
 | Trait | Purpose | Derivable | Example |
 |---|---|---|---|
 | `Eq`, `Ord`, `Hash` | comparison, ordering, hashing | yes | [eq.tsr](https://github.com/tsootr/examples/blob/main/traits/eq.tsr), [ord.tsr](https://github.com/tsootr/examples/blob/main/traits/ord.tsr), [hash.tsr](https://github.com/tsootr/examples/blob/main/traits/hash.tsr) |
-| `Show` | user-facing text (`"{x}"`) | only for enums without data | [show.tsr](https://github.com/tsootr/examples/blob/main/traits/show.tsr) |
+| `Show` | user-facing text (`"{x}"`) | only for variants without data | [show.tsr](https://github.com/tsootr/examples/blob/main/traits/show.tsr) |
 | `Debug` | developer text (`"{x:?}"`) | yes | [debug.tsr](https://github.com/tsootr/examples/blob/main/traits/debug.tsr) |
 | `Copy` | explicit `.copy()` | yes | [copy.tsr](https://github.com/tsootr/examples/blob/main/traits/copy.tsr) |
 | `Plain` | implicit bitwise copies (marker) | yes | [plain.tsr](https://github.com/tsootr/examples/blob/main/traits/plain.tsr) |
@@ -344,7 +344,7 @@ Operators can be implemented **only** through the fixed operator traits above, w
 
 ```tsootr
 # @derive(Plain, Eq, Show, Debug)
-# enum Currency { Eur, Usd }
+# variant Currency { Eur, Usd }
 @derive(Plain, Eq, Debug)
 struct Money { cents: Int, currency: Currency }
 
@@ -358,7 +358,7 @@ impl Add for Money {
 
 ## Derive
 
-`@derive(Eq, Hash, …)`, introduced in [05](05-structs-and-enums.md#attributes-and-derive), generates an `impl` of each listed trait. `@derive(Eq)` on `Product` is the same as writing `impl Eq for Product { … }` with a body that compares every field. A derived impl behaves exactly like a hand-written one. You can't have both for the same trait. If the generated behaviour isn't what you want, remove that trait from `@derive` and write the `impl` yourself. Library authors can write their own derives with `comptime` code ([15](15-metaprogramming.md#derives)).
+`@derive(Eq, Hash, …)`, introduced in [05](05-structs-and-variants.md#attributes-and-derive), generates an `impl` of each listed trait. `@derive(Eq)` on `Product` is the same as writing `impl Eq for Product { … }` with a body that compares every field. A derived impl behaves exactly like a hand-written one. You can't have both for the same trait. If the generated behaviour isn't what you want, remove that trait from `@derive` and write the `impl` yourself. Library authors can write their own derives with `comptime` code ([15](15-metaprogramming.md#derives)).
 
 ## Extension through traits
 

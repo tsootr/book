@@ -256,13 +256,13 @@ Sorting twice gives a complete order. The second sort decides by request count, 
 
 ## The command line
 
-The commands are an enum, and each command's options are a struct. `@derive(Cli)` turns them into a parser and a help text ([cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md)):
+The commands are a variant, and each command's options are a struct. `@derive(Cli)` turns them into a parser and a help text ([cli](https://github.com/tsootr/lang/blob/main/docs/std/cli.md)):
 
 ```tsootr file=src/main.tsr
 /// logstat: summaries of the access logs of a Tsootr web service.
 @derive(Cli, Eq, Debug)
 @cli(version: "0.1.0")
-export(package) enum Command {
+export(package) variant Command {
     /// Requests, errors and response times.
     Summary(Input),
     /// The paths with the most requests.
@@ -283,7 +283,7 @@ export(package) struct Input {
 }
 
 @derive(Eq, Debug)
-export(package) enum Format { Table, Json }
+export(package) variant Format { Table, Json }
 
 @derive(Cli, Eq, Debug)
 export(package) struct TopArgs {
@@ -293,10 +293,10 @@ export(package) struct TopArgs {
 }
 ```
 
-- **Each variant is a subcommand**: `Summary` is `logstat summary`.
+- **Each case is a subcommand**: `Summary` is `logstat summary`.
 - **Each field is an option** named after the field (`--prefix`, `--format`), or a positional argument with `@cli(positional)`. A `List` positional takes every remaining argument, so `logstat summary a.log b.log` works.
 - **`@cli(flatten)`** adds the options of `Input` to `top` and `check`, so the three commands accept the same options without repeating them.
-- **An enum without data, such as `Format`, is an option value**: `--format json`.
+- **A variant without data, such as `Format`, is an option value**: `--format json`.
 - **The doc comments are the help text.** Documentation and help can't disagree, because they are the same text:
 
 ```console
@@ -495,7 +495,7 @@ The program is one file with no dependencies, so copying it is the whole install
 
 ## Design rationale
 
-- **Commands as types.** An enum of commands and structs of options make the compiler check that every command is handled (`match` must be exhaustive) and that every option has the type its code expects. The help text and the parser come from the same declaration, so they can't disagree. Libraries in several other ecosystems derive parsers the same way.
+- **Commands as types.** A variant of commands and structs of options make the compiler check that every command is handled (`match` must be exhaustive) and that every option has the type its code expects. The help text and the parser come from the same declaration, so they can't disagree. Libraries in several other ecosystems derive parsers the same way.
 - **`main` parses, `run` works.** Keeping `main` to parsing and dispatching means the whole program, except `parse_or_exit` itself, runs in tests with fake capabilities. There is no need to start the binary as a separate process to test it.
 - **Output decided by destination.** Programs that print colours into files, or aligned columns that scripts must parse, are a common annoyance. Making `std/term` choose by itself puts the right behaviour in every program without each author having to remember it.
 - **Distinct exit codes for usage errors.** Code 2 for a wrong command line and 1 for a failed operation follow a long-standing convention of command-line tools, and let a script tell a typo in its own code from a real failure.

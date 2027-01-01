@@ -2,7 +2,7 @@
 // See https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled. `POLY` and `TABLES` are declared on the page.
 
 @derive(Error, Debug)
-enum FormatError {
+variant FormatError {
     @{ msg: "data ends early at byte {at}" } Truncated(at: Int),
 }
 
