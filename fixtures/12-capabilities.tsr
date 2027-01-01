@@ -43,9 +43,9 @@ impl UserRepo for InMemoryUserRepo {
 }
 
 struct SentMail { to: Email, subject: Str }
-struct RecordingMailer { mails: Arc<Mutex<List<SentMail>>> }
+struct RecordingMailer { mails: SyncSharedPtr<Mutex<List<SentMail>>> }
 impl RecordingMailer {
-    fn new() -> RecordingMailer => RecordingMailer { mails: Arc.new(Mutex.new([])) };
+    fn new() -> RecordingMailer => RecordingMailer { mails: SyncSharedPtr.new(Mutex.new([])) };
     fn sent(self) -> List<SentMail> => self.mails.lock(fn(mut m) => m.copy());
 }
 impl Mailer for RecordingMailer {

@@ -287,7 +287,7 @@ fuzz "request parser never panics" (data: Bytes) {
 ```tsootr
 @deterministic
 test "two concurrent withdrawals never overdraw" {
-    val acct = Arc.new(Mutex.new(Account { balance: 100 }));
+    val acct = SyncSharedPtr.new(Mutex.new(Account { balance: 100 }));
     scope {
         spawn withdraw(acct, 80);
         spawn withdraw(acct, 80)
@@ -351,7 +351,7 @@ bench "json encode 1k users" {
 
 - `tsootr test --coverage` gives line and branch coverage (lcov/HTML).
 - `tsootr test --mutate` mutates operators and constants and reports mutants that survive, i.e. code your tests don't really check.
-- `tsootr test --leaks` reports `Rc` cycles and tasks still alive at the end of a test.
+- `tsootr test --leaks` reports `SharedPtr` cycles and tasks still alive at the end of a test.
 
 ## Design rationale
 

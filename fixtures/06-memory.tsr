@@ -55,7 +55,7 @@ impl Tx {
 struct Config { workers: Int }
 
 fn load_config() -> Config => Config { workers: 4 };
-fn worker(i: Int, cfg: Arc<Config>) -> () {}
+fn worker(i: Int, cfg: SyncSharedPtr<Config>) -> () {}
 
 enum Status { Up, Down }
 

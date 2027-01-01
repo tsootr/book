@@ -28,7 +28,7 @@ println(TABLE[1]);     // read from the table built by the compiler
 
 - `comptime expr` evaluates `expr` during compilation. Any function can run at compile time if it doesn't need capabilities. Compile-time code is **pure and sandboxed**: it has no I/O, except `comptime.embed_file("schema.sql")` and `comptime.embed_bytes("logo.png")`, which read files inside the package, as text and as bytes, and record them as build inputs.
 - A `comptime fn` can be called only by code that runs during compilation. Write it for functions that look at types ([reflection](#reflection)); any other function works in both places.
-- The initialiser of a module-level `val` is implicitly `comptime`. Its value is read-only and lives as long as the program, so its type can't hold something that changes or is destroyed, such as a `Cell` or a file.
+- The initialiser of a module-level `val` is implicitly `comptime`. Its value is read-only and lives as long as the program, so its type can't hold something that changes or is destroyed, such as a `CheckedPtr` or a file.
 - A function parameter marked `comptime` receives a compile-time value, and the function is compiled once per value ([04](04-functions.md#compile-time-parameters)); a generic can take a `comptime N: Int` length ([09](09-traits-and-generics.md#length-parameters)).
 - `comptime assert(cond, msg)` checks a condition during compilation, typically on `comptime` parameters; a failure is a compile error at the call that caused it.
 - Compile-time evaluation has a step budget (configurable) so builds can't hang.

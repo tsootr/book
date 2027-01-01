@@ -75,7 +75,7 @@ Rules:
 - There are no glob imports (`.*`). Every name in scope comes from somewhere you can see, which helps readers, grep and AI tools.
 - Unused imports are an error.
 - Import cycles between modules are a compile error. The message shows the cycle and suggests extracting the shared part.
-- The **prelude** is imported implicitly. It contains the built-in types (`Int`, `Str`, `List`, `Map`, `Set`, `Option`, `Result`, `Box`, `Rc`, `Arc`, …), the core traits, `print`/`println`, `assert`, `panic`, `todo`, `unreachable`, `sleep` and `timeout`, and the lowercase capability modules `fs`, `net`, `env`, `rand` and `log` ([12](12-capabilities.md#two-ways-to-call-a-capability-loginfo-and-loginfo)). See [Built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md) and [std/prelude](https://github.com/tsootr/lang/blob/main/docs/std/prelude.md).
+- The **prelude** is imported implicitly. It contains the built-in types (`Int`, `Str`, `List`, `Map`, `Set`, `Option`, `Result`, `SinglePtr`, `SharedPtr`, `SyncSharedPtr`, …), the core traits, `print`/`println`, `assert`, `panic`, `todo`, `unreachable`, `sleep` and `timeout`, and the lowercase capability modules `fs`, `net`, `env`, `rand` and `log` ([12](12-capabilities.md#two-ways-to-call-a-capability-loginfo-and-loginfo)). See [Built-in types](https://github.com/tsootr/lang/blob/main/docs/reference/built-in-types.md) and [std/prelude](https://github.com/tsootr/lang/blob/main/docs/std/prelude.md).
 - Your own names hide prelude names: a variable, parameter, function, type or import named `max` or `log` wins in its scope, with no error or warning. Writing `import std/log;` is allowed: it binds the same module and changes nothing.
 
 ## Visibility

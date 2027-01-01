@@ -205,7 +205,7 @@ for s in shapes {
 - A `T: Shape` value converts to `Shape` implicitly. This is the only implicit conversion in the language, and it happens only at an explicitly typed position. Without the type, `[Circle { r: 1.0 }, Square { side: 2.0 }]` is an error: a list has one type of items, and only you can say that it is `Shape`.
 - The type decides, not the values: a `List<Shape>` that holds only circles still chooses each method at run time. A `List<Circle>` doesn't, and it isn't a `List<Shape>`.
 - A variable passed to a `mut s: Shape` parameter must itself be declared as `Shape`: `mut s: Shape = Circle { r: 1.0 };`, then `grow(&s)`. The function may replace the value with another kind of shape, which a variable of type `Circle` couldn't hold.
-- A `Shape` is a value like any other: moving it moves the box, and `.copy()` works if the trait requires `Copy`.
+- A `Shape` is a value like any other: moving it moves the pointer, and `.copy()` works if the trait requires `Copy`.
 - `A + B` combines traits: `val x: Shape + Show = …` has the methods of both.
 - For a trait with an associated type, write what the type is: `Iterator<Item = Int>` is any iterator over `Int`.
 - Every trait can be used as a type. Methods with type parameters, or with `Self` in an argument position, are **unavailable** on such a value, and the compiler says so at the call. If such a method has no default body, the trait type can't be used for a type parameter with that bound.

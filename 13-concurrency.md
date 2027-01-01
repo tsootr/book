@@ -133,13 +133,13 @@ println(totals);
 
 A value **crosses into another task** when a task uses it: it is captured by a `spawn` body, passed to a function started with `spawn`, sent through a channel, or returned from a task through `join()`. Such a value must be `Send`, which means "safe to use from another task".
 
-You almost never think about it, because almost every type is `Send` automatically: numbers, strings, lists, maps, your own structs and enums, `Arc`, `Mutex`, channels. The compiler works it out from the fields: a struct is `Send` when all its fields are.
+You almost never think about it, because almost every type is `Send` automatically: numbers, strings, lists, maps, your own structs and enums, `SyncSharedPtr`, `Mutex`, channels. The compiler works it out from the fields: a struct is `Send` when all its fields are.
 
 ```tsootr fragment
 struct Order { id: Int, items: List<Str> }       // Send: every field is Send
 
 val order = Order { id: 1, items: ["book"] };
-val config = Arc.new(load_config());              // Arc: shared, read-only, Send
+val config = SyncSharedPtr.new(load_config());              // SyncSharedPtr: shared, read-only, Send
 
 scope {
     spawn ship(order);                           // OK: `order` moves into the task
@@ -147,17 +147,17 @@ scope {
 }
 ```
 
-The exceptions are the types built for sharing **inside one task only**: `Rc<T>`, its handle `Weak<T>`, and `Cell<T>`, plus any type that contains one of them. They keep their bookkeeping (a reference count, or a "currently borrowed" flag) without any protection against two tasks updating it at the same moment. That makes them fast, but only correct when a single task uses them. The compiler therefore refuses to let them cross:
+The exceptions are the types built for sharing **inside one task only**: `SharedPtr<T>`, its handle `WeakPtr<T>`, and `CheckedPtr<T>`, plus any type that contains one of them. They keep their bookkeeping (a reference count, or a "currently borrowed" flag) without any protection against two tasks updating it at the same moment. That makes them fast, but only correct when a single task uses them. The compiler therefore refuses to let them cross:
 
 ```tsootr compile_fail E0902
 # struct Cache {}
-# fn refresh(c: Rc<Cache>) -> () {}
-val cache = Rc.new(Cache {});                    // Rc: shared within this task only
+# fn refresh(c: SharedPtr<Cache>) -> () {}
+val cache = SharedPtr.new(Cache {});                    // SharedPtr: shared within this task only
 scope {
     spawn refresh(cache);
-    //            ^^^^^ error[E0902]: `Rc<Cache>` can't be sent to another task
-    //                  = note: `Rc` counts its owners without synchronisation
-    //                  = help: use `Arc<Cache>` to share it between tasks
+    //            ^^^^^ error[E0902]: `SharedPtr<Cache>` can't be sent to another task
+    //                  = note: `SharedPtr` counts its owners without synchronisation
+    //                  = help: use `SyncSharedPtr<Cache>` to share it between tasks
 }
 ```
 
@@ -165,18 +165,18 @@ The fix is to use the version made for several tasks:
 
 | Single task only (not `Send`) | Across tasks (`Send`) |
 |---|---|
-| `Rc<T>` (shared, read-only) | `Arc<T>` |
-| `Rc<Cell<T>>` (shared, mutable) | `Arc<Mutex<T>>`, `Arc<RwLock<T>>` |
-| `Rc<Cell<Int>>` used as a counter | `Arc<Atomic<Int>>` |
+| `SharedPtr<T>` (shared, read-only) | `SyncSharedPtr<T>` |
+| `SharedPtr<CheckedPtr<T>>` (shared, mutable) | `SyncSharedPtr<Mutex<T>>`, `SyncSharedPtr<RwLock<T>>` |
+| `SharedPtr<CheckedPtr<Int>>` used as a counter | `SyncSharedPtr<Atomic<Int>>` |
 
 ```tsootr fragment
-val cache = Arc.new(Cache.new());                // Arc: shared between tasks
-val hits = Arc.new(Atomic<Int>.new(0));          // a counter every task can increment
+val cache = SyncSharedPtr.new(Cache.new());                // SyncSharedPtr: shared between tasks
+val hits = SyncSharedPtr.new(Atomic<Int>.new(0));          // a counter every task can increment
 
 scope {
     for url in urls {
         spawn {
-            refresh(cache, url);                 // OK: Arc is Send
+            refresh(cache, url);                 // OK: SyncSharedPtr is Send
             hits.add(1);                         // OK: Atomic updates are safe across tasks
         }
     }
@@ -184,19 +184,19 @@ scope {
 println("{hits.load()} pages refreshed");
 ```
 
-A struct that holds an `Rc` is not `Send` either, and the error names the field responsible:
+A struct that holds a `SharedPtr` is not `Send` either, and the error names the field responsible:
 
 ```tsootr compile_fail E0902
 # struct User { name: Str }
 # fn handle(s: Session) -> () {}
 # val current_user = User { name: "Ada" };
-struct Session { user: Rc<User> }
-val s = Session { user: Rc.new(current_user) };
+struct Session { user: SharedPtr<User> }
+val s = Session { user: SharedPtr.new(current_user) };
 scope {
     spawn handle(s);
     //           ^ error[E0902]: `Session` can't be sent to another task
-    //             = note: field `user` has type `Rc<User>`, which is not `Send`
-    //             = help: change the field to `Arc<User>`
+    //             = note: field `user` has type `SharedPtr<User>`, which is not `Send`
+    //             = help: change the field to `SyncSharedPtr<User>`
 }
 ```
 
@@ -228,13 +228,13 @@ A function type such as `fn(Str) -> Str` doesn't show what a closure captured. S
 struct Button { on_click: fn() -> Int }
 
 fn main() -> () {
-    val clicks = Rc.new(Cell.new(0));
+    val clicks = SharedPtr.new(CheckedPtr.new(0));
     val b = Button { on_click: fn() => clicks.replace(1) };
     //                                 ^^^^^^ error[E0902]: this closure can't be kept: it captured `clicks`
 }
 ```
 
-A closure that isn't kept may capture anything. `xs.map(fn(x) => …)` works with an `Rc`, and so does a closure in a local variable. For the same reason, a function that uses a parameter `f: fn() -> Int` in a task has to declare it `own`: without `own`, the caller may pass a closure that holds an `Rc`.
+A closure that isn't kept may capture anything. `xs.map(fn(x) => …)` works with a `SharedPtr`, and so does a closure in a local variable. For the same reason, a function that uses a parameter `f: fn() -> Int` in a task has to declare it `own`: without `own`, the caller may pass a closure that holds a `SharedPtr`.
 
 Tsootr needs only this one rule for tasks. A second rule about *sharing* a value between tasks is unnecessary, because the [law of exclusivity](06-memory.md#the-law-of-exclusivity) already guarantees that a value is never changed by one task while another can see it.
 
@@ -368,10 +368,10 @@ Work parallel enough for thousands of threads, such as matrix products or model 
 When state really must be shared, use the synchronisation types from `std/sync`. All of them use closures, so a lock can never be held past its block:
 
 ```tsootr fragment
-val hits = Arc.new(Atomic<Int>.new(0));
-val cache = Arc.new(Mutex.new(Map<Str, Page>.new()));
+val hits = SyncSharedPtr.new(Atomic<Int>.new(0));
+val cache = SyncSharedPtr.new(Mutex.new(Map<Str, Page>.new()));
 
-fn get_page(cache: Arc<Mutex<Map<Str, Page>>>, url: Str) -> Page fails HttpError with Net {
+fn get_page(cache: SyncSharedPtr<Mutex<Map<Str, Page>>>, url: Str) -> Page fails HttpError with Net {
     if cache.lock(fn(m) => m[url]?.copy()) is some(page) {
         return page
     }
@@ -417,7 +417,7 @@ Services need tasks that live as long as the process (metrics flushers, cache re
 
 ```tsootr fragment
 fn main() -> () fails Error {
-    val cache = Arc.new(Cache.new());
+    val cache = SyncSharedPtr.new(Cache.new());
     scope {
         spawn refresh_loop(cache);                 // runs until shutdown
         val server = try http.Server.bind(":8080");

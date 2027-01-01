@@ -60,7 +60,7 @@ impl Store {
     }
 }
 
-fn routes(store: Arc<Mutex<Store>>) -> http.Router {
+fn routes(store: SyncSharedPtr<Mutex<Store>>) -> http.Router {
     http.Router.new()
         .get("/todos/:id", fn(req) => {
             val id = try req.param_int("id");                // 400 if not an integer
@@ -75,7 +75,7 @@ fn routes(store: Arc<Mutex<Store>>) -> http.Router {
 }
 
 fn main() -> () fails Error {
-    val store = Arc.new(Mutex.new(Store {}));
+    val store = SyncSharedPtr.new(Mutex.new(Store {}));
     val server = try Server.bind("0.0.0.0:8080");
     log.info("listening on {server.local_addr()}");
     try server.serve(routes(store))       // each request runs in its own task
@@ -97,7 +97,7 @@ test "empty titles are rejected" {
 }
 
 test "GET unknown todo returns 404" {
-    val app = http.TestClient.new(routes(Arc.new(Mutex.new(Store {}))));
+    val app = http.TestClient.new(routes(SyncSharedPtr.new(Mutex.new(Store {}))));
     val res = app.get("/todos/42");
     expect(res.status == Status.NotFound);
     expect(res.json()["title"].as_str() == some("todo 42 not found"))
@@ -118,7 +118,7 @@ What to notice, and where each part was taught:
 - **Moves are implicit, copies are explicit.** Returning `todo` on its last use moves it. Putting it in the map *and* returning it requires `.copy()`, so the cost is visible ([06](06-memory.md#moves-implicit-on-last-use)).
 - **Errors are declared, and they are data.** `-> Todo fails ApiError` returns a `Todo` or fails with an `ApiError`. `fail` returns an error, and `try` propagates one up to the router, where `@derive(Problem)` turns it into a JSON response with the right status (`404`, `422`) without any mapping code in the handlers ([08](08-errors.md)).
 - **Absence is explicit.** `self.items[id]` returns an `Option<Todo>`, and the code must say what happens when it is missing (`?? fail .NotFound(…)`). There is no unwrap to crash the server ([08](08-errors.md#optionals-optiont)).
-- **Concurrency without ceremony.** The HTTP server runs every request in its own lightweight task. Shared state must be wrapped in `Arc<Mutex<...>>`, otherwise the program would not compile ([13](13-concurrency.md)).
+- **Concurrency without ceremony.** The HTTP server runs every request in its own lightweight task. Shared state must be wrapped in `SyncSharedPtr<Mutex<...>>`, otherwise the program would not compile ([13](13-concurrency.md)).
 - **Tests are part of the file.** `http.TestClient` runs the router in memory, with no sockets ([11](11-testing.md)).
 
 ## The modules of a service

@@ -12,7 +12,7 @@ The whole model fits in five rules:
 4. **The last use of a value moves it, and any other use that needs ownership must copy it explicitly** (`.copy()`). Plain types (numbers, `Bool`, small `@derive(Plain)` structs) and texts (`Str`) are copied implicitly.
 5. **When the owner goes out of scope, the value is destroyed** in reverse declaration order. A `defer` statement in that scope takes its turn in the same order.
 
-Shared ownership exists (`Rc`, `Arc`), but you must ask for it explicitly, and shared data is read-only unless it sits behind a synchronisation type.
+Shared ownership exists (`SharedPtr`, `SyncSharedPtr`), but you must ask for it explicitly, and shared data is read-only unless it sits behind a synchronisation type.
 
 
 > The exact rules of this chapter are in the reference: [memory](https://github.com/tsootr/lang/blob/main/docs/reference/memory.md). Error codes are explained in [diagnostics](https://github.com/tsootr/lang/blob/main/docs/errors/README.md).
@@ -269,9 +269,9 @@ A struct field can't hold a borrow. A borrow is temporary access to a value that
 |---|---|
 | A struct that reads a big input | Own it (`input: Str`): `Str` shares buffers copy-on-write, so `.copy()` is O(1) |
 | A view into part of a string/list | Store indices (`Range`) or a cheap slice value (`input.slice(a..b)` returns an owned `Str` sharing the buffer) |
-| A parent/child graph, a tree with back-links | `Arena<T>` + `Id<T>` handles (preferred) or `Rc<T>` + `Weak<T>` |
-| Shared configuration read by many tasks | `Arc<Config>` |
-| Shared mutable state between tasks | `Arc<Mutex<T>>`, `Arc<Atomic<Int>>`, or (often better) a channel |
+| A parent/child graph, a tree with back-links | `Arena<T>` + `Id<T>` handles (preferred) or `SharedPtr<T>` + `WeakPtr<T>` |
+| Shared configuration read by many tasks | `SyncSharedPtr<Config>` |
+| Shared mutable state between tasks | `SyncSharedPtr<Mutex<T>>`, `SyncSharedPtr<Atomic<Int>>`, or (often better) a channel |
 
 ## RAII and `drop`
 
@@ -333,41 +333,41 @@ Use `defer` for one-off cleanup. Use `Drop` when the cleanup belongs to a type.
 
 ## Shared ownership
 
-### `Box<T>`: a single owner on the heap
+### `SinglePtr<T>`: a single owner on the heap
 
-`Box<T>` owns a heap-allocated `T`. You need it mainly for recursive types:
+`SinglePtr<T>` owns a heap-allocated `T`. You need it mainly for recursive types:
 
 ```tsootr
 enum Expr {
     Num(Float),
-    Add(Box<Expr>, Box<Expr>),
+    Add(SinglePtr<Expr>, SinglePtr<Expr>),
 }
 ```
 
-Where the value is only read, a `Box<T>` works like a `T`. A pattern looks into it, and a function that takes an `Expr` accepts a `Box<Expr>`:
+Where the value is only read, a `SinglePtr<T>` works like a `T`. A pattern looks into it, and a function that takes an `Expr` accepts a `SinglePtr<Expr>`:
 
 ```tsootr
 fn eval(e: Expr) -> Float {
     match e {
         .Num(n) => n,
-        .Add(a, b) => eval(a) + eval(b),   // `a` and `b` are boxes
+        .Add(a, b) => eval(a) + eval(b),   // `a` and `b` are `SinglePtr`s
     }
 }
 
-println(eval(.Add(Box.new(.Num(1.5)), Box.new(.Num(2.0)))));
+println(eval(.Add(SinglePtr.new(.Num(1.5)), SinglePtr.new(.Num(2.0)))));
 // Output: 3.5
 ```
 
-To give the value away, take it out of the box with `b.into_inner()`.
+To give the value away, take it out of the pointer with `b.into_inner()`.
 
-`Box` behaves like a value: `.copy()` deep-copies, and it is never shared.
+`SinglePtr` behaves like a value: `.copy()` deep-copies, and it is never shared.
 
-### `Rc<T>` and `Arc<T>`: shared, immutable
+### `SharedPtr<T>` and `SyncSharedPtr<T>`: shared, immutable
 
-`Rc<T>` (single task) and `Arc<T>` (any task, atomic counts) give **shared read-only** access to a heap value, which is read as directly as the value in a `Box`. Assigning or passing one increments a count, which is implicit as for a `Str`: what gets copied is the handle, not the data.
+`SharedPtr<T>` (single task) and `SyncSharedPtr<T>` (any task, atomic counts) give **shared read-only** access to a heap value, which is read as directly as the value in a `SinglePtr`. Assigning or passing one increments a count, which is implicit as for a `Str`: what gets copied is the handle, not the data.
 
 ```tsootr
-val config = Arc.new(load_config());
+val config = SyncSharedPtr.new(load_config());
 scope {                          // `scope` and `spawn` run work concurrently, see chapter 13
     for i in 0..4 {
         val cfg = config;        // shares, count + 1
@@ -376,22 +376,22 @@ scope {                          // `scope` and `spawn` run work concurrently, s
 }
 ```
 
-You cannot mutate through `Rc`/`Arc`. That would let two owners observe each other's changes, which breaks rule 1. For shared mutation, wrap the value in a type that enforces exclusivity at run time:
+You cannot mutate through `SharedPtr`/`SyncSharedPtr`. That would let two owners observe each other's changes, which breaks rule 1. For shared mutation, wrap the value in a type that enforces exclusivity at run time:
 
 | Type | Use |
 |---|---|
-| `Rc<Cell<T>>` | single-task shared mutation. `cell.update(fn(mut v) => ...)` panics on re-entrant access |
-| `Arc<Mutex<T>>` | multi-task shared mutation. `m.lock(fn(mut v) => ...)` |
-| `Arc<RwLock<T>>` | many readers, few writers |
-| `Arc<Atomic<Int>>` | counters, flags |
+| `SharedPtr<CheckedPtr<T>>` | single-task shared mutation. `checked.update(fn(mut v) => ...)` panics on re-entrant access |
+| `SyncSharedPtr<Mutex<T>>` | multi-task shared mutation. `m.lock(fn(mut v) => ...)` |
+| `SyncSharedPtr<RwLock<T>>` | many readers, few writers |
+| `SyncSharedPtr<Atomic<Int>>` | counters, flags |
 
 The closure-based API means a lock guard can never escape its critical section, so unlocking cannot be forgotten.
 
-`rc.make_mut(fn(mut v) => …)` (on `Rc` and `Arc`) gives copy-on-write access: the closure modifies the value in place when this is the only handle, and works on a fresh copy otherwise ([std/sync](https://github.com/tsootr/lang/blob/main/docs/std/sync.md#rct-and-arct)).
+`shared.make_mut(fn(mut v) => …)` (on `SharedPtr` and `SyncSharedPtr`) gives copy-on-write access: the closure modifies the value in place when this is the only handle, and works on a fresh copy otherwise ([std/sync](https://github.com/tsootr/lang/blob/main/docs/std/sync.md#sharedptrt-and-syncsharedptrt)).
 
-### `Weak<T>`
+### `WeakPtr<T>`
 
-`Weak<T>` is a non-owning handle to an `Rc` allocation, used to break cycles. `weak.get()` returns `Option<Rc<T>>`. Cycles of strong `Rc`s leak. The `tsootr test --leaks` mode (*planned*) reports them.
+`WeakPtr<T>` is a non-owning handle to a `SharedPtr` allocation, used to break cycles. `weak.get()` returns `Option<SharedPtr<T>>`. Cycles of strong `SharedPtr`s leak. The `tsootr test --leaks` mode (*planned*) reports them.
 
 ### Prefer arenas for graphs
 
@@ -409,7 +409,7 @@ struct Node {
 mut g = Graph { nodes: Arena.new() };
 val a = g.nodes.add(Node { name: "a", edges: [] });
 val b = g.nodes.add(Node { name: "b", edges: [a] });
-g.nodes[a].edges.push(b);       // cycle, no Rc, no leak
+g.nodes[a].edges.push(b);       // cycle, no SharedPtr, no leak
 ```
 
 `Id<T>` is plain (an index plus a generation). Indexing a removed node panics with a clear message, and `g.nodes.get(id)` returns `Option<Node>`.
@@ -431,7 +431,7 @@ Struct fields can declare defaults (`done: Bool = false`), which the literal may
 ## Allocation
 
 - Locals, struct fields and plain values live inline (on the stack or inside their owner).
-- `Str`, `List`, `Map`, `Set`, `Box`, `Rc` and `Arc` allocate on the heap.
+- `Str`, `List`, `Map`, `Set`, `SinglePtr`, `SharedPtr` and `SyncSharedPtr` allocate on the heap.
 - The default allocator is a per-thread, size-class allocator tuned for request/response workloads (see [Runtime](https://github.com/tsootr/reference/blob/main/runtime.md#allocator)).
 - There is no `new`/`delete`, no `malloc`/`free` and no pointer arithmetic.
 

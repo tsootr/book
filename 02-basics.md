@@ -125,7 +125,7 @@ val y: Float = 3;          // error[E0201]: expected `Float`, found an integer l
                            //   help: write `3.0`, or convert with `Float(3)`
 ```
 
-`val` immutability is **deep**: because values are never aliased ([06](06-memory.md)), nothing reachable from a `val` binding can change. The only exceptions are types built for synchronised mutation (`Mutex`, `Atomic`, `Cell`), whose methods take `self` read-only.
+`val` immutability is **deep**: because values are never aliased ([06](06-memory.md)), nothing reachable from a `val` binding can change. The only exceptions are types built for synchronised mutation (`Mutex`, `Atomic`, `CheckedPtr`), whose methods take `self` read-only.
 
 Prefer `val`. The lint `prefer-val` (warn) offers a fix-it for a `mut` variable that is never reassigned or mutated.
 

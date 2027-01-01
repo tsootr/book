@@ -101,6 +101,6 @@ fn sample_users(n: Int) -> List<User> => (0..n).map(fn(i) => User { id: i, name:
 
 // Accounts shared between tasks
 struct Account { balance: Int }
-fn withdraw(acct: Arc<Mutex<Account>>, amount: Int) -> () {
+fn withdraw(acct: SyncSharedPtr<Mutex<Account>>, amount: Int) -> () {
     acct.lock(fn(mut a) => if a.balance >= amount { a.balance -= amount });
 }

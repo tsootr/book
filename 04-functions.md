@@ -250,7 +250,7 @@ println(warmer);
 // Output: 2
 ```
 
-An escaping closure that captures by move owns its captures. A closure value is `Copy` only if all its captures are, and `Send` only if all its captures are. A closure that isn't `Send`, such as one that captured an `Rc`, can be called and passed to functions like `map`, but not stored or returned ([13](13-concurrency.md#functions-and-tasks)).
+An escaping closure that captures by move owns its captures. A closure value is `Copy` only if all its captures are, and `Send` only if all its captures are. A closure that isn't `Send`, such as one that captured a `SharedPtr`, can be called and passed to functions like `map`, but not stored or returned ([13](13-concurrency.md#functions-and-tasks)).
 
 ### Capture lists (optional)
 

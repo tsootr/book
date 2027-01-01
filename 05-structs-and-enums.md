@@ -174,7 +174,7 @@ enum Priority { Low = 1, Medium = 5, High = 10 }
 
 ### Recursive enums
 
-Recursive types need indirection through `Box` ([06](06-memory.md#boxt-a-single-owner-on-the-heap)):
+Recursive types need indirection through `SinglePtr` ([06](06-memory.md#singleptrt-a-single-owner-on-the-heap)):
 
 ```tsootr
 enum Json {
@@ -188,8 +188,8 @@ enum Json {
 
 enum Expr {
     Lit(Float),
-    Neg(Box<Expr>),
-    Bin(op: Op, lhs: Box<Expr>, rhs: Box<Expr>),
+    Neg(SinglePtr<Expr>),
+    Bin(op: Op, lhs: SinglePtr<Expr>, rhs: SinglePtr<Expr>),
 }
 ```
 
@@ -350,7 +350,7 @@ val digest: [UInt8; 32] = sha256(data).to_bytes().array(0);
 
 ## Memory layout
 
-Field order and padding are chosen by the compiler (fields may be reordered to reduce size). Enums use the smallest discriminant that fits, and niches are used where possible (`Option<Box<T>>` is the size of one pointer internally). User code never observes addresses.
+Field order and padding are chosen by the compiler (fields may be reordered to reduce size). Enums use the smallest discriminant that fits, and niches are used where possible (`Option<SinglePtr<T>>` is the size of one pointer internally). User code never observes addresses.
 
 Two attributes fix the layout of a struct, for data whose bytes are defined by something else (a file format, GPU memory, the operating system):
 
