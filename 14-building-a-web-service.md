@@ -9,8 +9,8 @@ The standard library's goal is that a production API needs **no third-party pack
 Start with a whole program. It is a complete HTTP service with an in-memory store, validation, typed errors, shared state that is safe to use from many requests at once, and tests. Every feature in it was taught in an earlier chapter; the notes after it say where. The rest of this chapter then goes through each standard library module a service uses.
 
 ```tsootr no_run
-import std/http;
-import std/http.{Server, Request, Response, Status};
+import std/net/http;
+import std/net/http.{Server, Request, Response, Status};
 import std/json;
 import std/sync.{Mutex};
 
@@ -125,7 +125,7 @@ What to notice, and where each part was taught:
 
 | Module | Contents |
 |---|---|
-| [`std/http`](https://github.com/tsootr/lang/blob/main/docs/std/http.md) | HTTP/1.1, HTTP/2 (and HTTP/3 behind a feature flag) server and client, router, middleware, Server-Sent Events, WebSockets, `TestClient` |
+| [`std/net/http`](https://github.com/tsootr/lang/blob/main/docs/std/http.md) | HTTP/1.1, HTTP/2 (and HTTP/3 behind a feature flag) server and client, router, middleware, Server-Sent Events, WebSockets, `TestClient` |
 | [`std/json`](https://github.com/tsootr/lang/blob/main/docs/std/json.md) | `@derive(Data)` encode/decode, streaming, JSON5, `Json` dynamic value |
 | [`std/toml`](https://github.com/tsootr/lang/blob/main/docs/std/toml.md), [`std/yaml`](https://github.com/tsootr/lang/blob/main/docs/std/yaml.md), [`std/xml`](https://github.com/tsootr/lang/blob/main/docs/std/xml.md) | other data formats; TOML and YAML use the same `Data` derive |
 | [`std/sql`](https://github.com/tsootr/lang/blob/main/docs/std/sql.md) | database-agnostic interface, connection pool, migrations. Drivers: `std/sql/postgres`, `std/sql/mysql`, `std/sql/mariadb`, `std/sql/sqlite` |
@@ -135,8 +135,9 @@ What to notice, and where each part was taught:
 | [`std/config`](https://github.com/tsootr/lang/blob/main/docs/std/config.md) | typed configuration from env, files (TOML, YAML, JSON, JSON5) and flags |
 | [`std/time`](https://github.com/tsootr/lang/blob/main/docs/std/time.md) | `Time`, `Instant`, `Duration`, time zones, formatting |
 | [`std/crypto`](https://github.com/tsootr/lang/blob/main/docs/std/crypto.md) | hashing, HMAC, AEAD, password hashing (argon2id), JWT, random tokens |
-| [`std/tls`](https://github.com/tsootr/lang/blob/main/docs/std/tls.md) | TLS 1.2 and 1.3 client and server, written in Tsootr |
+| [`std/net/tls`](https://github.com/tsootr/lang/blob/main/docs/std/tls.md) | TLS 1.2 and 1.3 client and server, written in Tsootr |
 | [`std/io`](https://github.com/tsootr/lang/blob/main/docs/std/io.md), [`std/fs`](https://github.com/tsootr/lang/blob/main/docs/std/fs.md), [`std/net`](https://github.com/tsootr/lang/blob/main/docs/std/net.md) | streams, files, sockets |
+| [`std/net/tcp`](https://github.com/tsootr/lang/blob/main/docs/std/tcp.md), [`std/net/udp`](https://github.com/tsootr/lang/blob/main/docs/std/udp.md), [`std/net/ip`](https://github.com/tsootr/lang/blob/main/docs/std/ip.md), [`std/net/dns`](https://github.com/tsootr/lang/blob/main/docs/std/dns.md) | connections, datagrams, addresses, and names with their DNS entries |
 | [`std/sync`](https://github.com/tsootr/lang/blob/main/docs/std/sync.md) | `Mutex`, `RwLock`, `Atomic`, `Semaphore`, `Once`, `WorkQueue` |
 | [`std/image`](https://github.com/tsootr/lang/blob/main/docs/std/image.md) | upload checks, thumbnails, rotation, metadata removal, JPEG/PNG/WebP/AVIF |
 | [`std/compress`](https://github.com/tsootr/lang/blob/main/docs/std/compress.md), [`std/archive`](https://github.com/tsootr/lang/blob/main/docs/std/archive.md) | gzip, zstd, brotli; tar and zip archives with safe extraction |
@@ -150,10 +151,10 @@ What to notice, and where each part was taught:
 
 ## HTTP server
 
-Full API: [std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md).
+Full API: [std/net/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md).
 
 ```tsootr fragment
-import std/http.{Server, Router, Request, Response, Status};
+import std/net/http.{Server, Router, Request, Response, Status};
 
 fn routes() -> Router with UserRepo {
     Router.new()
@@ -229,10 +230,10 @@ A query string that fails to parse or validate automatically produces a `400` pr
 
 ## HTTP client
 
-Full API: [std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#http-client).
+Full API: [std/net/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#http-client).
 
 ```tsootr no_run
-# import std/http;
+# import std/net/http;
 # @derive(Data) struct Repo { name: Str, stargazers_count: Int }
 fn fetch_repo(owner: Str, name: Str) -> Repo fails http.Error with Net, Clock {
     val res = try http.Client.default()
@@ -324,9 +325,9 @@ fn show_order(req: Request) -> Response fails ApiError with Orders {
 
 ## Real-time: Server-Sent Events and WebSockets
 
-Full API: [std/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#server-sent-events). Complete example: [chat.tsr](https://github.com/tsootr/examples/blob/main/realtime/chat.tsr).
+Full API: [std/net/http](https://github.com/tsootr/lang/blob/main/docs/std/http.md#server-sent-events). Complete example: [chat.tsr](https://github.com/tsootr/examples/blob/main/realtime/chat.tsr).
 
-Both are part of `std/http`: they start as ordinary requests, go through the same router and middleware, and run in the request's task. A long-lived connection is simply a handler that keeps running. When the client disconnects, its task is cancelled; on shutdown, connections are closed cleanly.
+Both are part of `std/net/http`: they start as ordinary requests, go through the same router and middleware, and run in the request's task. A long-lived connection is simply a handler that keeps running. When the client disconnects, its task is cancelled; on shutdown, connections are closed cleanly.
 
 **Server-Sent Events** push events from the server to the browser over a normal HTTP response. Use them for live updates: dashboards, notifications, job progress. The browser reconnects by itself and says where it left off.
 
@@ -459,7 +460,7 @@ Fields marked `secret` are redacted in `Show`/`Debug` output and in logs.
 ## A complete service
 
 ```tsootr no_run
-import std/http.{Server, Router, Request, Response, Status};
+import std/net/http.{Server, Router, Request, Response, Status};
 import std/sql.{Db};
 import std/sql/postgres;
 

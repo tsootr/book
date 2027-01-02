@@ -336,7 +336,7 @@ if min_max(data) is some((lo, hi)) { println("{lo}..{hi}") }
 ## Type aliases
 
 ```tsootr
-# import std/http.{Request, Response};
+# import std/net/http.{Request, Response};
 type Headers = Map<Str, List<Str>>;
 type Handler = fn(Request) -> Response;
 ```

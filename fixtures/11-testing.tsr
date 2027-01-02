@@ -1,8 +1,8 @@
 // Fixture for docs/book/11-testing.md: the code under test in the examples.
 // See https://github.com/tsootr/bootstrap/blob/main/docs/internals/specs/doc-tests.md#how-a-page-is-compiled.
 
-import std/http;
-import std/http.{Response, Status};
+import std/net/http;
+import std/net/http.{Response, Status};
 import std/json;
 import std/sync.{Mutex};
 import std/sql;

@@ -31,9 +31,9 @@ There are no `mod` declarations and no header files. The module path comes from 
 ## Imports
 
 ```tsootr fragment
-import std/http;                          // standard library module: use as `http.Server`
+import std/net/http;                          // standard library module: use as `http.Server`
 import std/json;
-import std/http.{Request, Response};      // bring these names into scope: use as `Request`
+import std/net/http.{Request, Response};      // bring these names into scope: use as `Request`
 import ~/users;                           // a module of this package: use as `users.find(…)`
 import ~/users.{User, UserRepo};
 import github.com/acme/stripe as pay;     // another package, under a shorter name: `pay.charge(…)`
@@ -43,7 +43,7 @@ An import path starts in one of three places:
 
 | Path starts with | Refers to | Example |
 |---|---|---|
-| `std/` | the standard library, documented in [std/](https://github.com/tsootr/lang/blob/main/docs/std/README.md) | `std/http` |
+| `std/` | the standard library, documented in [std/](https://github.com/tsootr/lang/blob/main/docs/std/README.md) | `std/net/http` |
 | `~` | the **current package** (its `src/` directory) | `~/users` |
 | a package name | another package, listed in `[dependencies]` | `github.com/acme/stripe` |
 

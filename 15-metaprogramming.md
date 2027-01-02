@@ -217,8 +217,8 @@ error[E1301]: unknown attribute `staus` on case `NotFound`
 ## Example: validation + JSON in one declaration
 
 ```tsootr
-# import std/http;
-# import std/http.{Request, Response, Status};
+# import std/net/http;
+# import std/net/http.{Request, Response, Status};
 @derive(Data, Validate, Debug)
 struct SignUp {
     @validate(email)            email: Str,

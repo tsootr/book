@@ -5,8 +5,8 @@
 // declared on the page.
 
 import std/fs.{FsError};
-import std/http;
-import std/http.{Request, Response, Status};
+import std/net/http;
+import std/net/http.{Request, Response, Status};
 import std/time.{Date};
 import std/toml;
 import std/toml.{TomlError};
